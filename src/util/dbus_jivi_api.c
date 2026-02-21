@@ -232,6 +232,46 @@ static int parse_quoted_items(const char *reply,
   return count;
 }
 
+static int parse_dict_entry_keys(const char *reply,
+                                 char items[][JIVI_DBUS_ITEM_TEXT_LEN],
+                                 int max_count) {
+  if (!reply || !items || max_count <= 0) {
+    LOG_ERROR(LOG_TAG, "parse_dict_entry_keys called with invalid arguments");
+    return -1;
+  }
+
+  int count = 0;
+  const char *p = reply;
+  while (count < max_count) {
+    const char *entry = strstr(p, "dict entry(");
+    if (!entry) {
+      break;
+    }
+
+    const char *start = strchr(entry, '"');
+    if (!start) {
+      break;
+    }
+    const char *end = strchr(start + 1, '"');
+    if (!end) {
+      break;
+    }
+
+    size_t len = (size_t)(end - (start + 1));
+    if (len >= JIVI_DBUS_ITEM_TEXT_LEN) {
+      len = JIVI_DBUS_ITEM_TEXT_LEN - 1;
+    }
+
+    memcpy(items[count], start + 1, len);
+    items[count][len] = '\0';
+    count++;
+    p = end + 1;
+  }
+
+  LOG_DEBUG(LOG_TAG, "Parsed dict-entry key count: %d", count);
+  return count;
+}
+
 int jivi_dbus_get_device_id_path_list(
     char items[][JIVI_DBUS_ITEM_TEXT_LEN], int max_count) {
   char reply[JIVI_DBUS_REPLY_MAX];
@@ -240,6 +280,9 @@ int jivi_dbus_get_device_id_path_list(
       " com.jivi.DeviceManager.GetDeviceIdPathList 2>/dev/null";
   if (run_dbus_command(cmd, reply, sizeof(reply)) != 0) {
     return -1;
+  }
+  if (strstr(reply, "dict entry(") != NULL) {
+    return parse_dict_entry_keys(reply, items, max_count);
   }
   return parse_quoted_items(reply, items, max_count);
 }
@@ -364,6 +407,9 @@ int jivi_dbus_device_get_endpoint_id_path_list(
            JIVI_DM_DEST, escaped_id);
   if (run_dbus_command(cmd, reply, sizeof(reply)) != 0) {
     return -1;
+  }
+  if (strstr(reply, "dict entry(") != NULL) {
+    return parse_dict_entry_keys(reply, items, max_count);
   }
   return parse_quoted_items(reply, items, max_count);
 }
