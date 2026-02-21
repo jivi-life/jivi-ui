@@ -1,0 +1,28 @@
+#ifndef LV_CONF_H
+#define LV_CONF_H
+
+#define LV_USE_OS 0
+
+#define LV_COLOR_DEPTH 32
+#define LV_COLOR_16_SWAP 0
+
+#define LV_USE_LOG 1
+#define LV_LOG_LEVEL LV_LOG_LEVEL_WARN
+
+#define LV_USE_ASSERT_NULL 1
+#define LV_USE_ASSERT_MALLOC 1
+#define LV_USE_ASSERT_STYLE 0
+#define LV_USE_ASSERT_MEM_INTEGRITY 0
+
+#define LV_MEM_SIZE (256U * 1024U)
+
+#define LV_USE_DRAW_SW 1
+#define LV_USE_THEME_DEFAULT 1
+
+#define LV_USE_SDL 1
+#define LV_SDL_INCLUDE_PATH <SDL.h>
+#define LV_USE_LABEL 1
+#define LV_USE_TINY_TTF 1
+#define LV_TINY_TTF_FILE_SUPPORT 1
+
+#endif

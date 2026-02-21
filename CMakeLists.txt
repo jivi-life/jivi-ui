@@ -1,0 +1,41 @@
+cmake_minimum_required(VERSION 3.16)
+project(lvgl_hello_world C)
+
+set(CMAKE_C_STANDARD 99)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+
+if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/third_party/lvgl/CMakeLists.txt")
+  message(FATAL_ERROR
+    "LVGL not found at third_party/lvgl.\n"
+    "Add it first, for example:\n"
+    "  git clone https://github.com/lvgl/lvgl.git third_party/lvgl\n"
+  )
+endif()
+
+set(LV_BUILD_CONF_PATH "${CMAKE_CURRENT_SOURCE_DIR}/lv_conf.h" CACHE FILEPATH "" FORCE)
+set(CONFIG_LV_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(CONFIG_LV_BUILD_DEMOS OFF CACHE BOOL "" FORCE)
+set(CONFIG_LV_USE_THORVG_INTERNAL OFF CACHE BOOL "" FORCE)
+
+find_package(SDL2 REQUIRED)
+add_subdirectory(third_party/lvgl)
+target_link_libraries(lvgl PUBLIC SDL2::SDL2)
+
+add_executable(lvgl_hello_world
+  src/main.c
+  src/font_loader.c
+  src/nav_bar.c
+)
+
+target_include_directories(lvgl_hello_world PRIVATE
+  ${CMAKE_CURRENT_SOURCE_DIR}
+)
+
+target_link_libraries(lvgl_hello_world PRIVATE
+  lvgl::lvgl
+  SDL2::SDL2
+)
+
+if(APPLE)
+  target_link_libraries(lvgl_hello_world PRIVATE "-framework Cocoa")
+endif()
