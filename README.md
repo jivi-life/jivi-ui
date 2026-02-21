@@ -56,3 +56,14 @@ cmake -S . -B build -DJIVI_DBUS_USE_SSH_DEFAULT=ON -DJIVI_DBUS_SSH_TARGET_DEFAUL
 cmake --build build -j
 ./build/lvgl_hello_world
 ```
+
+## Logging
+
+`src/util/log.h` provides a reusable logging utility with level, tag, and
+timestamp output.
+
+Set runtime log level using `LOG_LEVEL`:
+
+```bash
+LOG_LEVEL=debug ./build/lvgl_hello_world
+```

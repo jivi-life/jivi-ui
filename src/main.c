@@ -3,10 +3,10 @@
 #include <src/drivers/sdl/lv_sdl_mouse.h>
 #include <src/drivers/sdl/lv_sdl_window.h>
 #include <stdbool.h>
-#include <stdio.h>
 #include "src/component/home_screen.h"
 #include "src/component/nav_bar.h"
 #include "src/util/font_loader.h"
+#include "src/util/log.h"
 
 #define WINDOW_WIDTH  1280
 #define WINDOW_HEIGHT 800
@@ -43,6 +43,8 @@ static void on_tab_changed(uint32_t tab_index, const char *tab_name, void *user_
 }
 
 int main(void) {
+  log_set_level_from_env();
+
   lv_init();
 
   lv_display_t *display = lv_sdl_window_create(WINDOW_WIDTH, WINDOW_HEIGHT);
@@ -60,9 +62,9 @@ int main(void) {
   app_state.font = korean_font;
 
   if (!korean_font) {
-    fprintf(stderr, "Failed to load a Korean-capable font.\n");
+    LOG_WARN("main", "Failed to load a Korean-capable font.");
   } else {
-    fprintf(stderr, "Loaded Korean font: %s\n", font_path);
+    LOG_INFO("main", "Loaded Korean font: %s", font_path);
   }
 
   lv_obj_t *content_area = lv_obj_create(screen);

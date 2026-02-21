@@ -30,6 +30,7 @@ add_executable(lvgl_hello_world
   src/main.c
   src/util/font_loader.c
   src/util/dbus_jivi_api.c
+  src/util/log.c
   src/component/nav_bar.c
   src/component/home_screen.c
 )
