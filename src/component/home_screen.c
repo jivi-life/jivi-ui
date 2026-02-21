@@ -11,7 +11,6 @@ void home_screen_create(home_screen_t *home, lv_obj_t *parent,
 
   memset(home, 0, sizeof(*home));
   home->font = font;
-  home->has_korean_font = (font != NULL);
 
   home->container = lv_obj_create(parent);
   lv_obj_set_size(home->container, lv_pct(100), lv_pct(100));
@@ -27,8 +26,7 @@ void home_screen_create(home_screen_t *home, lv_obj_t *parent,
                         LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
 
   home->summary_label = lv_label_create(home->container);
-  lv_label_set_text(home->summary_label,
-                    home->has_korean_font ? "연결된 기기 목록" : "Connected devices");
+  lv_label_set_text(home->summary_label, "연결된 기기 목록");
   if (home->font) {
     lv_obj_set_style_text_font(home->summary_label, home->font, 0);
   }
@@ -64,35 +62,26 @@ void home_screen_refresh(home_screen_t *home) {
   }
 
   if (device_count < 0) {
-    lv_label_set_text(home->summary_label,
-                      home->has_korean_font
-                          ? "기기 목록을 불러오지 못했습니다."
-                          : "Failed to load device list.");
+    lv_label_set_text(home->summary_label, "기기 목록을 불러오지 못했습니다.");
     if (home->font) {
       lv_obj_set_style_text_font(home->summary_label, home->font, 0);
     }
     lv_obj_t *label = lv_label_create(home->list);
-    lv_label_set_text(
-        label, home->has_korean_font
-                   ? "dbus-send 실행에 실패했습니다."
-                   : "Unable to run dbus-send command.");
+    lv_label_set_text(label, "dbus-send 실행에 실패했습니다.");
     if (home->font) {
       lv_obj_set_style_text_font(label, home->font, 0);
     }
     return;
   }
 
-  lv_label_set_text_fmt(home->summary_label,
-                        home->has_korean_font ? "연결된 기기 %d대" : "Connected devices: %d",
-                        device_count);
+  lv_label_set_text_fmt(home->summary_label, "연결된 기기 %d대", device_count);
   if (home->font) {
     lv_obj_set_style_text_font(home->summary_label, home->font, 0);
   }
 
   if (device_count == 0) {
     lv_obj_t *label = lv_label_create(home->list);
-    lv_label_set_text(label, home->has_korean_font ? "연결된 기기가 없습니다."
-                                                   : "No connected devices.");
+    lv_label_set_text(label, "연결된 기기가 없습니다.");
     if (home->font) {
       lv_obj_set_style_text_font(label, home->font, 0);
     }

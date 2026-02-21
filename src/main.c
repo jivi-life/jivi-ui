@@ -16,7 +16,6 @@ typedef struct {
   home_screen_t home_screen;
   lv_obj_t *placeholder_label;
   const lv_font_t *font;
-  bool has_korean_font;
 } app_state_t;
 
 static void apply_font_if_exists(lv_obj_t *obj, const lv_font_t *font) {
@@ -38,9 +37,7 @@ static void on_tab_changed(uint32_t tab_index, const char *tab_name, void *user_
   } else {
     home_screen_show(&state->home_screen, false);
     lv_obj_clear_flag(state->placeholder_label, LV_OBJ_FLAG_HIDDEN);
-    lv_label_set_text_fmt(state->placeholder_label,
-                          state->has_korean_font ? "%s 화면 준비중" : "%s screen coming soon",
-                          tab_name);
+    lv_label_set_text_fmt(state->placeholder_label, "%s 화면 준비중", tab_name);
     apply_font_if_exists(state->placeholder_label, state->font);
   }
 }
@@ -61,7 +58,6 @@ int main(void) {
   lv_font_t *korean_font = load_korean_font(&font_path);
   app_state_t app_state = {0};
   app_state.font = korean_font;
-  app_state.has_korean_font = (korean_font != NULL);
 
   if (!korean_font) {
     fprintf(stderr, "Failed to load a Korean-capable font.\n");
@@ -77,8 +73,7 @@ int main(void) {
   lv_obj_set_style_pad_all(content_area, 0, 0);
 
   app_state.placeholder_label = lv_label_create(content_area);
-  lv_label_set_text(app_state.placeholder_label,
-                    korean_font ? "화면 준비중" : "Screen coming soon");
+  lv_label_set_text(app_state.placeholder_label, "화면 준비중");
   apply_font_if_exists(app_state.placeholder_label, korean_font);
   lv_obj_align(app_state.placeholder_label, LV_ALIGN_CENTER, 0, 0);
   lv_obj_add_flag(app_state.placeholder_label, LV_OBJ_FLAG_HIDDEN);
