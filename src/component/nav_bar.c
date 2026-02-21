@@ -1,5 +1,8 @@
 #include "nav_bar.h"
+#include "src/util/log.h"
 #include <stdlib.h>
+
+static const char *LOG_TAG = "nav_bar";
 
 static const char *DEFAULT_TABS_KO[] = {"홈", "기기", "자동화", "설정"};
 static const char *DEFAULT_TABS_EN[] = {"Home", "Device", "Automation", "Settings"};
@@ -36,8 +39,12 @@ static void nav_button_event_cb_with_ctx(lv_event_t *event) {
 
   nav_button_ctx_t *ctx = (nav_button_ctx_t *)lv_event_get_user_data(event);
   if (!ctx) {
+    LOG_ERROR(LOG_TAG, "Tab click event context is null");
     return;
   }
+
+  LOG_INFO(LOG_TAG, "Tab selected: index=%u name=%s", ctx->tab_index,
+           ctx->tab_name ? ctx->tab_name : "-");
 
   if (ctx->content_label && ctx->tab_name) {
     lv_label_set_text_fmt(ctx->content_label, "Active tab: %s", ctx->tab_name);
@@ -94,6 +101,7 @@ lv_obj_t *create_bottom_nav_bar(lv_obj_t *parent,
 
     nav_button_ctx_t *ctx = malloc(sizeof(*ctx));
     if (!ctx) {
+      LOG_ERROR(LOG_TAG, "Failed to allocate tab context for index=%u", i);
       continue;
     }
     ctx->content_label = content_label;

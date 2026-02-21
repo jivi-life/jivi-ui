@@ -1,11 +1,15 @@
 #include "home_screen.h"
 
 #include "src/util/dbus_jivi_api.h"
+#include "src/util/log.h"
 #include <string.h>
+
+static const char *LOG_TAG = "home_screen";
 
 void home_screen_create(home_screen_t *home, lv_obj_t *parent,
                         const lv_font_t *font) {
   if (!home || !parent) {
+    LOG_ERROR(LOG_TAG, "home_screen_create called with invalid arguments");
     return;
   }
 
@@ -33,6 +37,8 @@ void home_screen_create(home_screen_t *home, lv_obj_t *parent,
 
   home->list = lv_list_create(home->container);
   lv_obj_set_size(home->list, lv_pct(100), lv_pct(100));
+
+  LOG_DEBUG(LOG_TAG, "Home screen created");
 }
 
 void home_screen_show(home_screen_t *home, bool visible) {
@@ -49,6 +55,7 @@ void home_screen_show(home_screen_t *home, bool visible) {
 
 void home_screen_refresh(home_screen_t *home) {
   if (!home || !home->summary_label || !home->list) {
+    LOG_ERROR(LOG_TAG, "home_screen_refresh called before initialization");
     return;
   }
 
@@ -62,6 +69,7 @@ void home_screen_refresh(home_screen_t *home) {
   }
 
   if (device_count < 0) {
+    LOG_ERROR(LOG_TAG, "Failed to fetch device list from D-Bus");
     lv_label_set_text(home->summary_label, "기기 목록을 불러오지 못했습니다.");
     if (home->font) {
       lv_obj_set_style_text_font(home->summary_label, home->font, 0);
@@ -75,6 +83,7 @@ void home_screen_refresh(home_screen_t *home) {
   }
 
   lv_label_set_text_fmt(home->summary_label, "연결된 기기 %d대", device_count);
+  LOG_INFO(LOG_TAG, "Device list refreshed: %d devices", device_count);
   if (home->font) {
     lv_obj_set_style_text_font(home->summary_label, home->font, 0);
   }

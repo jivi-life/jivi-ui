@@ -12,6 +12,8 @@
 #define WINDOW_HEIGHT 800
 #define NAV_BAR_HEIGHT 60
 
+static const char *LOG_TAG = "main";
+
 typedef struct {
   home_screen_t home_screen;
   lv_obj_t *placeholder_label;
@@ -62,9 +64,9 @@ int main(void) {
   app_state.font = korean_font;
 
   if (!korean_font) {
-    LOG_WARN("main", "Failed to load a Korean-capable font.");
+    LOG_WARN(LOG_TAG, "Failed to load a Korean-capable font.");
   } else {
-    LOG_INFO("main", "Loaded Korean font: %s", font_path);
+    LOG_INFO(LOG_TAG, "Loaded Korean font: %s", font_path);
   }
 
   lv_obj_t *content_area = lv_obj_create(screen);

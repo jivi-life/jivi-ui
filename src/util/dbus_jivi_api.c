@@ -1,9 +1,13 @@
 #include "dbus_jivi_api.h"
+#include "log.h"
 
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+static const char *LOG_TAG = "dbus_api";
+static const size_t DBUS_REPLY_LOG_PREVIEW_MAX = 512;
 
 #define JIVI_DM_DEST "com.jivi.DeviceManager"
 #define JIVI_DM_ROOT_PATH "/com/jivi/DeviceManager"
@@ -102,6 +106,7 @@ static int escape_shell_single_quotes(const char *src, char *dst, size_t dst_siz
 static int build_exec_command(const char *dbus_cmd, char *exec_cmd,
                               size_t exec_cmd_size) {
   if (!dbus_cmd || !exec_cmd || exec_cmd_size == 0) {
+    LOG_ERROR(LOG_TAG, "build_exec_command called with invalid arguments");
     return -1;
   }
 
@@ -112,6 +117,7 @@ static int build_exec_command(const char *dbus_cmd, char *exec_cmd,
 
   const char *target = resolve_ssh_target();
   if (!target || target[0] == '\0') {
+    LOG_ERROR(LOG_TAG, "SSH mode enabled but no SSH target configured");
     return -1;
   }
 
@@ -119,10 +125,12 @@ static int build_exec_command(const char *dbus_cmd, char *exec_cmd,
   char escaped_remote_cmd[4096];
   if (escape_shell_single_quotes(target, escaped_target, sizeof(escaped_target)) !=
       0) {
+    LOG_ERROR(LOG_TAG, "Failed to escape SSH target");
     return -1;
   }
   if (escape_shell_single_quotes(dbus_cmd, escaped_remote_cmd,
                                  sizeof(escaped_remote_cmd)) != 0) {
+    LOG_ERROR(LOG_TAG, "Failed to escape remote D-Bus command");
     return -1;
   }
 
@@ -133,16 +141,20 @@ static int build_exec_command(const char *dbus_cmd, char *exec_cmd,
 
 static int run_dbus_command(const char *cmd, char *reply, size_t reply_size) {
   if (!cmd) {
+    LOG_ERROR(LOG_TAG, "run_dbus_command called with null command");
     return -1;
   }
 
   char exec_cmd[8192];
   if (build_exec_command(cmd, exec_cmd, sizeof(exec_cmd)) != 0) {
+    LOG_ERROR(LOG_TAG, "Failed to build executable command");
     return -1;
   }
+  LOG_INFO(LOG_TAG, "Command: %s", exec_cmd);
 
   FILE *fp = popen(exec_cmd, "r");
   if (!fp) {
+    LOG_ERROR(LOG_TAG, "popen failed for command");
     return -1;
   }
 
@@ -168,6 +180,20 @@ static int run_dbus_command(const char *cmd, char *reply, size_t reply_size) {
   }
 
   int rc = pclose(fp);
+  if (rc != 0) {
+    if (reply && reply[0] != '\0') {
+      LOG_INFO(LOG_TAG, "Result(rc=%d): %.512s%s", rc, reply,
+               strlen(reply) > DBUS_REPLY_LOG_PREVIEW_MAX ? "..." : "");
+    } else {
+      LOG_INFO(LOG_TAG, "Result(rc=%d): <empty>", rc);
+    }
+    LOG_ERROR(LOG_TAG, "Command failed with rc=%d: %s", rc, exec_cmd);
+  } else if (reply && reply[0] != '\0') {
+    LOG_INFO(LOG_TAG, "Result: %.512s%s", reply,
+             strlen(reply) > DBUS_REPLY_LOG_PREVIEW_MAX ? "..." : "");
+  } else {
+    LOG_INFO(LOG_TAG, "Result: <empty>");
+  }
   return rc == 0 ? 0 : -1;
 }
 
@@ -175,6 +201,7 @@ static int parse_quoted_items(const char *reply,
                               char items[][JIVI_DBUS_ITEM_TEXT_LEN],
                               int max_count) {
   if (!reply || !items || max_count <= 0) {
+    LOG_ERROR(LOG_TAG, "parse_quoted_items called with invalid arguments");
     return -1;
   }
 
@@ -201,6 +228,7 @@ static int parse_quoted_items(const char *reply,
     p = end + 1;
   }
 
+  LOG_DEBUG(LOG_TAG, "Parsed quoted item count: %d", count);
   return count;
 }
 
