@@ -23,10 +23,16 @@ sudo apt-get update
 sudo apt-get install -y cmake build-essential libsdl2-dev
 ```
 
-## Get LVGL
+## Clone
 
 ```bash
-git clone https://github.com/lvgl/lvgl.git third_party/lvgl
+git clone --recursive https://gitlab.jivi-life.com/jivi/hmi-spike.git
+git clone --recursive git@ssh.jivi-life.com:jivi/hmi-spike.git
+```
+
+Or, if you already cloned, use this command:
+```bash
+git submodule update --init --recursive
 ```
 
 ## Build and run
