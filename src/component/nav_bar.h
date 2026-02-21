@@ -20,10 +20,18 @@ typedef struct {
   uint32_t tab_count;
 } nav_bar_style_t;
 
+typedef void (*nav_tab_changed_cb_t)(uint32_t tab_index, const char *tab_name,
+                                     void *user_data);
+
 extern const nav_bar_style_t NAV_BAR_STYLE_DEFAULT;
 
 lv_obj_t *create_bottom_nav_bar(lv_obj_t *parent, lv_obj_t *content_label,
                                 const lv_font_t *font);
+lv_obj_t *create_bottom_nav_bar_with_callback(lv_obj_t *parent,
+                                              lv_obj_t *content_label,
+                                              const lv_font_t *font,
+                                              nav_tab_changed_cb_t on_tab_changed,
+                                              void *user_data);
 lv_obj_t *create_bottom_nav_bar_with_style(lv_obj_t *parent,
                                            lv_obj_t *content_label,
                                            const lv_font_t *font,

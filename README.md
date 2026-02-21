@@ -40,7 +40,19 @@ git submodule update --init --recursive
 ```bash
 cmake -S . -B build
 cmake --build build -j
+
 ./build/lvgl_hello_world
 ```
 
 You should see a window with `Hello World` centered.
+
+## Local dev with remote D-Bus (SSH)
+
+If your local machine cannot access the target session D-Bus directly, run
+`dbus-send` on a remote host via SSH.
+
+```bash
+cmake -S . -B build -DJIVI_DBUS_USE_SSH_DEFAULT=ON -DJIVI_DBUS_SSH_TARGET_DEFAULT=jivi@192.168.0.31
+cmake --build build -j
+./build/lvgl_hello_world
+```

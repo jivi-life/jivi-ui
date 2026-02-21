@@ -17,19 +17,40 @@ set(CONFIG_LV_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
 set(CONFIG_LV_BUILD_DEMOS OFF CACHE BOOL "" FORCE)
 set(CONFIG_LV_USE_THORVG_INTERNAL OFF CACHE BOOL "" FORCE)
 
+option(JIVI_DBUS_USE_SSH_DEFAULT
+       "Use SSH for D-Bus command execution by default" OFF)
+set(JIVI_DBUS_SSH_TARGET_DEFAULT "" CACHE STRING
+    "Default SSH target for remote D-Bus (e.g. user@host)")
+
 find_package(SDL2 REQUIRED)
 add_subdirectory(third_party/lvgl)
 target_link_libraries(lvgl PUBLIC SDL2::SDL2)
 
 add_executable(lvgl_hello_world
   src/main.c
-  src/font_loader.c
-  src/nav_bar.c
+  src/util/font_loader.c
+  src/util/dbus_jivi_api.c
+  src/component/nav_bar.c
+  src/component/home_screen.c
 )
 
 target_include_directories(lvgl_hello_world PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}
 )
+
+target_compile_definitions(lvgl_hello_world PRIVATE
+  JIVI_DBUS_USE_SSH_DEFAULT=$<IF:$<BOOL:${JIVI_DBUS_USE_SSH_DEFAULT}>,1,0>
+)
+
+if(JIVI_DBUS_SSH_TARGET_DEFAULT)
+  string(REPLACE "\\" "\\\\" JIVI_DBUS_SSH_TARGET_ESCAPED
+         "${JIVI_DBUS_SSH_TARGET_DEFAULT}")
+  string(REPLACE "\"" "\\\"" JIVI_DBUS_SSH_TARGET_ESCAPED
+         "${JIVI_DBUS_SSH_TARGET_ESCAPED}")
+  target_compile_definitions(lvgl_hello_world PRIVATE
+    JIVI_DBUS_SSH_TARGET_DEFAULT="${JIVI_DBUS_SSH_TARGET_ESCAPED}"
+  )
+endif()
 
 target_link_libraries(lvgl_hello_world PRIVATE
   lvgl::lvgl

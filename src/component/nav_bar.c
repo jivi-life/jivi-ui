@@ -1,7 +1,16 @@
 #include "nav_bar.h"
+#include <stdlib.h>
 
 static const char *DEFAULT_TABS_KO[] = {"홈", "기기", "자동화", "설정"};
 static const char *DEFAULT_TABS_EN[] = {"Home", "Device", "Automation", "Settings"};
+
+typedef struct {
+  lv_obj_t *content_label;
+  nav_tab_changed_cb_t on_tab_changed;
+  void *user_data;
+  uint32_t tab_index;
+  const char *tab_name;
+} nav_button_ctx_t;
 
 const nav_bar_style_t NAV_BAR_STYLE_DEFAULT = {
     .nav_height = 60,
@@ -31,6 +40,24 @@ static void nav_button_event_cb(lv_event_t *event) {
 
   if (content_label && tab_name) {
     lv_label_set_text_fmt(content_label, "Active tab: %s", tab_name);
+  }
+}
+
+static void nav_button_event_cb_with_ctx(lv_event_t *event) {
+  if (lv_event_get_code(event) != LV_EVENT_CLICKED) {
+    return;
+  }
+
+  nav_button_ctx_t *ctx = (nav_button_ctx_t *)lv_event_get_user_data(event);
+  if (!ctx) {
+    return;
+  }
+
+  if (ctx->content_label && ctx->tab_name) {
+    lv_label_set_text_fmt(ctx->content_label, "Active tab: %s", ctx->tab_name);
+  }
+  if (ctx->on_tab_changed && ctx->tab_name) {
+    ctx->on_tab_changed(ctx->tab_index, ctx->tab_name, ctx->user_data);
   }
 }
 
@@ -93,11 +120,47 @@ lv_obj_t *create_bottom_nav_bar_with_style(lv_obj_t *parent,
   return nav_bar;
 }
 
-lv_obj_t *create_bottom_nav_bar(lv_obj_t *parent, lv_obj_t *content_label,
-                                const lv_font_t *font) {
+lv_obj_t *create_bottom_nav_bar_with_callback(lv_obj_t *parent,
+                                              lv_obj_t *content_label,
+                                              const lv_font_t *font,
+                                              nav_tab_changed_cb_t on_tab_changed,
+                                              void *user_data) {
   nav_bar_style_t style = NAV_BAR_STYLE_DEFAULT;
   if (!font) {
     style.tabs = DEFAULT_TABS_EN;
   }
-  return create_bottom_nav_bar_with_style(parent, content_label, font, &style);
+
+  const char **resolved_tabs = style.tabs;
+  uint32_t resolved_tab_count = style.tab_count;
+  lv_obj_t *nav_bar =
+      create_bottom_nav_bar_with_style(parent, content_label, font, &style);
+
+  for (uint32_t i = 0; i < resolved_tab_count; i++) {
+    lv_obj_t *button = lv_obj_get_child(nav_bar, i);
+    if (!button) {
+      continue;
+    }
+
+    nav_button_ctx_t *ctx = malloc(sizeof(*ctx));
+    if (!ctx) {
+      continue;
+    }
+    ctx->content_label = content_label;
+    ctx->on_tab_changed = on_tab_changed;
+    ctx->user_data = user_data;
+    ctx->tab_index = i;
+    ctx->tab_name = resolved_tabs[i];
+
+    lv_obj_remove_event_cb(button, nav_button_event_cb);
+    lv_obj_add_event_cb(button, nav_button_event_cb_with_ctx, LV_EVENT_CLICKED,
+                        ctx);
+  }
+
+  return nav_bar;
+}
+
+lv_obj_t *create_bottom_nav_bar(lv_obj_t *parent, lv_obj_t *content_label,
+                                const lv_font_t *font) {
+  return create_bottom_nav_bar_with_callback(parent, content_label, font, NULL,
+                                             NULL);
 }
