@@ -81,7 +81,7 @@ int main(void) {
   home_screen_create(&app_state.home_screen, content_area, korean_font);
   home_screen_refresh(&app_state.home_screen);
 
-  create_bottom_nav_bar_with_callback(screen, NULL, korean_font,
+  create_bottom_nav_bar(screen, NULL, korean_font,
                                       on_tab_changed, &app_state);
 
   while (1) {
