@@ -3,6 +3,7 @@
 #include <src/drivers/sdl/lv_sdl_mouse.h>
 #include <src/drivers/sdl/lv_sdl_window.h>
 #include <stdbool.h>
+#include <SDL.h>
 #include "src/component/home_screen.h"
 #include "src/component/nav_bar.h"
 #include "src/util/font_loader.h"
@@ -22,6 +23,23 @@ typedef struct {
 static void apply_font_if_exists(lv_obj_t *obj, const lv_font_t *font) {
   if (obj && font) {
     lv_obj_set_style_text_font(obj, font, 0);
+  }
+}
+
+static void enable_kiosk_fullscreen(lv_display_t *display) {
+  if (!display) {
+    return;
+  }
+
+  lv_sdl_window_set_resizeable(display, false);
+  SDL_Window *window = lv_sdl_window_get_window(display);
+  if (!window) {
+    LOG_WARN(LOG_TAG, "Failed to get SDL window handle");
+    return;
+  }
+
+  if (SDL_SetWindowFullscreen(window, SDL_WINDOW_FULLSCREEN_DESKTOP) != 0) {
+    LOG_WARN(LOG_TAG, "Failed to enable fullscreen: %s", SDL_GetError());
   }
 }
 
@@ -51,7 +69,7 @@ int main(void) {
   if (!display) {
     return 1;
   }
-  lv_sdl_window_set_resizeable(display, true);
+  enable_kiosk_fullscreen(display);
   lv_sdl_window_set_title(display, "LVGL Hello World");
   lv_sdl_mouse_create();
   lv_sdl_keyboard_create();
