@@ -59,6 +59,10 @@ target_link_libraries(lvgl_hello_world PRIVATE
   SDL2::SDL2
 )
 
+if(UNIX AND NOT APPLE)
+  target_link_libraries(lvgl_hello_world PRIVATE m)
+endif()
+
 if(APPLE)
   target_link_libraries(lvgl_hello_world PRIVATE "-framework Cocoa")
 endif()
