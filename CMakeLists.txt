@@ -59,6 +59,13 @@ target_link_libraries(lvgl_hello_world PRIVATE
   SDL2::SDL2
 )
 
+add_custom_command(TARGET lvgl_hello_world POST_BUILD
+  COMMAND ${CMAKE_COMMAND} -E copy_directory
+          ${CMAKE_CURRENT_SOURCE_DIR}/resource
+          $<TARGET_FILE_DIR:lvgl_hello_world>/resource
+  COMMENT "Copying resource directory next to lvgl_hello_world"
+)
+
 if(UNIX AND NOT APPLE)
   target_link_libraries(lvgl_hello_world PRIVATE m)
 endif()
