@@ -3,12 +3,15 @@
 
 #include <stdbool.h>
 #include <lvgl.h>
+#include "name_editor.h"
 
 typedef struct {
   lv_obj_t *container;
   lv_obj_t *summary_label;
   lv_obj_t *list;
   const lv_font_t *font;
+  name_editor_t name_editor;
+  void *editing_card_ctx;
 } home_screen_t;
 
 void home_screen_create(home_screen_t *home, lv_obj_t *parent,

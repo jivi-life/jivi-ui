@@ -33,6 +33,7 @@ add_executable(lvgl_hello_world
   src/util/log.c
   src/component/nav_bar.c
   src/component/home_screen.c
+  src/component/name_editor.c
 )
 
 target_include_directories(lvgl_hello_world PRIVATE
