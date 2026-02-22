@@ -73,7 +73,6 @@ lv_obj_t *create_bottom_nav_bar(lv_obj_t *parent,
 
   lv_obj_t *nav_bar = lv_obj_create(parent);
   lv_obj_set_size(nav_bar, lv_pct(100), style->nav_height);
-  lv_obj_align(nav_bar, LV_ALIGN_BOTTOM_MID, 0, 0);
   lv_obj_set_style_radius(nav_bar, style->nav_radius, 0);
   lv_obj_set_style_pad_all(nav_bar, style->nav_padding, 0);
   lv_obj_set_style_border_width(nav_bar, 0, 0);
@@ -85,7 +84,9 @@ lv_obj_t *create_bottom_nav_bar(lv_obj_t *parent,
 
   for (uint32_t i = 0; i < resolved_tab_count; i++) {
     lv_obj_t *button = lv_button_create(nav_bar);
-    lv_obj_set_size(button, style->button_width, style->button_height);
+    lv_obj_set_size(button, LV_SIZE_CONTENT, style->button_height);
+    lv_obj_set_style_min_width(button, 64, 0);
+    lv_obj_set_flex_grow(button, 1);
     lv_obj_set_style_bg_color(button, lv_color_hex(style->button_bg_color), 0);
     lv_obj_set_style_bg_color(button, lv_color_hex(style->button_pressed_bg_color),
                               LV_STATE_PRESSED);

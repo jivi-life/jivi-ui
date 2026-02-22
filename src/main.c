@@ -10,7 +10,6 @@
 
 #define WINDOW_WIDTH  1280
 #define WINDOW_HEIGHT 800
-#define NAV_BAR_HEIGHT 60
 
 static const char *LOG_TAG = "main";
 
@@ -52,11 +51,17 @@ int main(void) {
   if (!display) {
     return 1;
   }
+  lv_sdl_window_set_resizeable(display, true);
   lv_sdl_window_set_title(display, "LVGL Hello World");
   lv_sdl_mouse_create();
   lv_sdl_keyboard_create();
 
   lv_obj_t *screen = lv_screen_active();
+  lv_obj_set_style_pad_all(screen, 0, 0);
+  lv_obj_set_layout(screen, LV_LAYOUT_FLEX);
+  lv_obj_set_flex_flow(screen, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_flex_align(screen, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START,
+                        LV_FLEX_ALIGN_START);
   const char *font_path = NULL;
   lv_font_t *korean_font = load_korean_font(&font_path);
   app_state_t app_state = {0};
@@ -69,8 +74,8 @@ int main(void) {
   }
 
   lv_obj_t *content_area = lv_obj_create(screen);
-  lv_obj_set_size(content_area, lv_pct(100), WINDOW_HEIGHT - NAV_BAR_HEIGHT);
-  lv_obj_align(content_area, LV_ALIGN_TOP_MID, 0, 0);
+  lv_obj_set_size(content_area, lv_pct(100), LV_SIZE_CONTENT);
+  lv_obj_set_flex_grow(content_area, 1);
   lv_obj_set_style_border_width(content_area, 0, 0);
   lv_obj_set_style_bg_opa(content_area, LV_OPA_TRANSP, 0);
   lv_obj_set_style_pad_all(content_area, 0, 0);
