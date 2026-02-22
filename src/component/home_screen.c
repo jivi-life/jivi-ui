@@ -15,6 +15,14 @@ typedef struct {
   lv_obj_t *name_input;
 } home_device_card_ctx_t;
 
+static void on_refresh_button_clicked(lv_event_t *event) {
+  home_screen_t *home = (home_screen_t *)lv_event_get_user_data(event);
+  if (!home) {
+    return;
+  }
+  home_screen_refresh(home);
+}
+
 static void unescape_json_string_inplace(char *s) {
   if (!s) {
     return;
@@ -329,6 +337,21 @@ void home_screen_create(home_screen_t *home, lv_obj_t *parent,
     lv_obj_set_style_text_font(home->summary_label, home->font, 0);
   }
 
+  lv_obj_t *refresh_button = lv_button_create(home->container);
+  lv_obj_set_size(refresh_button, 44, 36);
+  lv_obj_set_style_radius(refresh_button, 8, 0);
+  lv_obj_set_style_border_width(refresh_button, 0, 0);
+  lv_obj_set_style_bg_color(refresh_button, lv_color_hex(0x2563EB), 0);
+  lv_obj_set_style_bg_color(refresh_button, lv_color_hex(0x1D4ED8),
+                            LV_STATE_PRESSED);
+  lv_obj_add_event_cb(refresh_button, on_refresh_button_clicked,
+                      LV_EVENT_CLICKED, home);
+
+  lv_obj_t *refresh_label = lv_label_create(refresh_button);
+  lv_label_set_text(refresh_label, LV_SYMBOL_REFRESH);
+  lv_obj_set_style_text_font(refresh_label, LV_FONT_DEFAULT, 0);
+  lv_obj_center(refresh_label);
+
   home->list = lv_obj_create(home->container);
   lv_obj_set_size(home->list, lv_pct(100), lv_pct(100));
   lv_obj_set_style_border_width(home->list, 0, 0);
@@ -341,6 +364,13 @@ void home_screen_create(home_screen_t *home, lv_obj_t *parent,
                         LV_FLEX_ALIGN_START);
   lv_obj_set_scroll_dir(home->list, LV_DIR_VER);
   lv_obj_set_scrollbar_mode(home->list, LV_SCROLLBAR_MODE_AUTO);
+
+  lv_obj_t *initial_label = lv_label_create(home->list);
+  lv_label_set_text(initial_label, "상단의 재조회 버튼으로 기기 목록을 불러오세요.");
+  if (home->font) {
+    lv_obj_set_style_text_font(initial_label, home->font, 0);
+  }
+  lv_obj_set_style_text_color(initial_label, lv_color_hex(0x9CA3AF), 0);
 
   name_editor_create(&home->name_editor, parent, font);
 

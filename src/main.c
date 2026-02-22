@@ -35,7 +35,6 @@ static void on_tab_changed(uint32_t tab_index, const char *tab_name, void *user_
   if (tab_index == 0) {
     home_screen_show(&state->home_screen, true);
     lv_obj_add_flag(state->placeholder_label, LV_OBJ_FLAG_HIDDEN);
-    home_screen_refresh(&state->home_screen);
   } else {
     home_screen_show(&state->home_screen, false);
     lv_obj_clear_flag(state->placeholder_label, LV_OBJ_FLAG_HIDDEN);
