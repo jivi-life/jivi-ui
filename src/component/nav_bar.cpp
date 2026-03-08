@@ -23,21 +23,62 @@ typedef struct {
 } nav_bar_ctx_t;
 
 const nav_bar_style_t NAV_BAR_STYLE_DEFAULT = {
-    .nav_height = 118,
-    .nav_radius = 24,
-    .nav_padding = 10,
+    .nav_height = 94,
+    .nav_radius = 19,
+    .nav_padding = 8,
     .nav_bg_color = 0x0B0E14,
     .flex_main_align = LV_FLEX_ALIGN_SPACE_BETWEEN,
     .flex_cross_align = LV_FLEX_ALIGN_CENTER,
     .flex_track_align = LV_FLEX_ALIGN_CENTER,
-    .button_width = 136,
-    .button_height = 58,
-    .button_radius = 16,
+    .button_width = 109,
+    .button_height = 46,
+    .button_radius = 13,
     .button_bg_color = 0xB9BBC1,
     .button_pressed_bg_color = 0xA9ABB1,
     .tabs = DEFAULT_TABS_KO,
     .tab_count = 4,
 };
+
+static void apply_glass_surface(lv_obj_t *obj, int32_t radius) {
+  if (!obj) {
+    return;
+  }
+
+  lv_obj_set_style_radius(obj, radius, 0);
+  lv_obj_set_style_border_width(obj, 1, 0);
+  lv_obj_set_style_border_color(obj, lv_color_hex(0xDDE5F2), 0);
+  lv_obj_set_style_border_opa(obj, LV_OPA_20, 0);
+  lv_obj_set_style_bg_color(obj, lv_color_hex(0x131824), 0);
+  lv_obj_set_style_bg_grad_color(obj, lv_color_hex(0x0C1018), 0);
+  lv_obj_set_style_bg_grad_dir(obj, LV_GRAD_DIR_HOR, 0);
+  lv_obj_set_style_bg_opa(obj, LV_OPA_80, 0);
+  lv_obj_set_style_shadow_width(obj, 26, 0);
+  lv_obj_set_style_shadow_spread(obj, 0, 0);
+  lv_obj_set_style_shadow_color(obj, lv_color_hex(0xC4D5F5), 0);
+  lv_obj_set_style_shadow_opa(obj, 20, 0);
+}
+
+static void add_glass_highlight(lv_obj_t *parent, int32_t radius) {
+  if (!parent) {
+    return;
+  }
+
+  lv_obj_t *highlight = lv_obj_create(parent);
+  lv_obj_remove_style_all(highlight);
+  lv_obj_set_size(highlight, lv_pct(100), lv_pct(48));
+  lv_obj_set_style_radius(highlight, radius, 0);
+  lv_obj_set_style_bg_color(highlight, lv_color_hex(0xF7FBFF), 0);
+  lv_obj_set_style_bg_grad_color(highlight, lv_color_hex(0xC7D8F3), 0);
+  lv_obj_set_style_bg_grad_dir(highlight, LV_GRAD_DIR_VER, 0);
+  lv_obj_set_style_bg_opa(highlight, LV_OPA_20, 0);
+  lv_obj_set_style_border_width(highlight, 0, 0);
+  lv_obj_set_style_pad_all(highlight, 0, 0);
+  lv_obj_add_flag(highlight, LV_OBJ_FLAG_IGNORE_LAYOUT);
+  lv_obj_add_flag(highlight, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_clear_flag(highlight, LV_OBJ_FLAG_CLICKABLE);
+  lv_obj_align(highlight, LV_ALIGN_TOP_MID, 0, 0);
+  lv_obj_move_to_index(highlight, 0);
+}
 
 static void apply_tab_style(nav_bar_ctx_t *ctx, uint32_t index, bool active) {
   if (!ctx || index >= ctx->tab_count || !ctx->buttons[index] || !ctx->labels[index]) {
@@ -150,10 +191,10 @@ lv_obj_t *create_bottom_nav_bar(lv_obj_t *parent, lv_obj_t *content_label,
   lv_obj_t *nav_row = lv_obj_create(parent);
   lv_obj_remove_style_all(nav_row);
   lv_obj_set_size(nav_row, lv_pct(100), style->nav_height);
-  lv_obj_set_style_pad_left(nav_row, 56, 0);
-  lv_obj_set_style_pad_right(nav_row, 56, 0);
-  lv_obj_set_style_pad_top(nav_row, 20, 0);
-  lv_obj_set_style_pad_bottom(nav_row, 8, 0);
+  lv_obj_set_style_pad_left(nav_row, 45, 0);
+  lv_obj_set_style_pad_right(nav_row, 45, 0);
+  lv_obj_set_style_pad_top(nav_row, 16, 0);
+  lv_obj_set_style_pad_bottom(nav_row, 6, 0);
   lv_obj_set_layout(nav_row, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(nav_row, LV_FLEX_FLOW_ROW);
   lv_obj_set_flex_align(nav_row, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER,
@@ -162,21 +203,13 @@ lv_obj_t *create_bottom_nav_bar(lv_obj_t *parent, lv_obj_t *content_label,
 
   lv_obj_t *left_spacer = lv_obj_create(nav_row);
   lv_obj_remove_style_all(left_spacer);
-  lv_obj_set_size(left_spacer, 82, 82);
+  lv_obj_set_size(left_spacer, 66, 66);
 
   lv_obj_t *nav_panel = lv_obj_create(nav_row);
-  lv_obj_set_size(nav_panel, 670, 82);
-  lv_obj_set_style_radius(nav_panel, style->nav_radius, 0);
+  lv_obj_set_size(nav_panel, 536, 66);
   lv_obj_set_style_pad_all(nav_panel, style->nav_padding, 0);
-  lv_obj_set_style_border_width(nav_panel, 1, 0);
-  lv_obj_set_style_border_color(nav_panel, lv_color_hex(0x2A2D33), 0);
-  lv_obj_set_style_bg_color(nav_panel, lv_color_hex(0x0A0D13), 0);
-  lv_obj_set_style_bg_grad_color(nav_panel, lv_color_hex(0x11141B), 0);
-  lv_obj_set_style_bg_grad_dir(nav_panel, LV_GRAD_DIR_HOR, 0);
-  lv_obj_set_style_shadow_width(nav_panel, 30, 0);
-  lv_obj_set_style_shadow_spread(nav_panel, 0, 0);
-  lv_obj_set_style_shadow_opa(nav_panel, LV_OPA_40, 0);
-  lv_obj_set_style_shadow_color(nav_panel, lv_color_black(), 0);
+  apply_glass_surface(nav_panel, style->nav_radius);
+  add_glass_highlight(nav_panel, style->nav_radius);
   lv_obj_set_layout(nav_panel, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(nav_panel, LV_FLEX_FLOW_ROW);
   lv_obj_set_flex_align(nav_panel, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_CENTER,
@@ -203,16 +236,9 @@ lv_obj_t *create_bottom_nav_bar(lv_obj_t *parent, lv_obj_t *content_label,
   }
 
   lv_obj_t *notify_button = lv_button_create(nav_row);
-  lv_obj_set_size(notify_button, 82, 82);
-  lv_obj_set_style_radius(notify_button, 18, 0);
-  lv_obj_set_style_border_width(notify_button, 1, 0);
-  lv_obj_set_style_border_color(notify_button, lv_color_hex(0x2A2D33), 0);
-  lv_obj_set_style_bg_color(notify_button, lv_color_hex(0x0A0D13), 0);
-  lv_obj_set_style_bg_grad_color(notify_button, lv_color_hex(0x11141B), 0);
-  lv_obj_set_style_bg_grad_dir(notify_button, LV_GRAD_DIR_HOR, 0);
-  lv_obj_set_style_shadow_width(notify_button, 22, 0);
-  lv_obj_set_style_shadow_opa(notify_button, LV_OPA_30, 0);
-  lv_obj_set_style_shadow_color(notify_button, lv_color_black(), 0);
+  lv_obj_set_size(notify_button, 66, 66);
+  apply_glass_surface(notify_button, 14);
+  add_glass_highlight(notify_button, 14);
 
   lv_obj_t *bell = lv_label_create(notify_button);
   lv_label_set_text(bell, LV_SYMBOL_BELL);
@@ -222,11 +248,11 @@ lv_obj_t *create_bottom_nav_bar(lv_obj_t *parent, lv_obj_t *content_label,
 
   lv_obj_t *dot = lv_obj_create(notify_button);
   lv_obj_remove_style_all(dot);
-  lv_obj_set_size(dot, 12, 12);
+  lv_obj_set_size(dot, 10, 10);
   lv_obj_set_style_radius(dot, LV_RADIUS_CIRCLE, 0);
   lv_obj_set_style_bg_opa(dot, LV_OPA_COVER, 0);
   lv_obj_set_style_bg_color(dot, lv_color_hex(0xFF7A2F), 0);
-  lv_obj_align(dot, LV_ALIGN_TOP_RIGHT, -20, 16);
+  lv_obj_align(dot, LV_ALIGN_TOP_RIGHT, -16, 13);
 
   select_tab(ctx, 0);
   return nav_row;
