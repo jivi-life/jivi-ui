@@ -4,6 +4,10 @@
 
 namespace {
 
+constexpr lv_style_selector_t kIndicatorCheckedSelector =
+    static_cast<lv_style_selector_t>(LV_PART_INDICATOR) |
+    static_cast<lv_style_selector_t>(LV_STATE_CHECKED);
+
 void set_font_if_present(lv_obj_t *obj, const lv_font_t *font) {
   if (obj && font) {
     lv_obj_set_style_text_font(obj, font, 0);
@@ -81,9 +85,9 @@ extern "C" void light_detail_widget_create(light_detail_widget_t *widget,
   lv_obj_set_style_bg_color(widget->switch_obj, lv_color_hex(0xA3A3A3), LV_PART_MAIN);
   lv_obj_set_style_bg_opa(widget->switch_obj, LV_OPA_COVER, LV_PART_MAIN);
   lv_obj_set_style_bg_color(widget->switch_obj, lv_color_hex(0xB24DFF),
-                            LV_PART_INDICATOR | LV_STATE_CHECKED);
+                            kIndicatorCheckedSelector);
   lv_obj_set_style_bg_opa(widget->switch_obj, LV_OPA_COVER,
-                          LV_PART_INDICATOR | LV_STATE_CHECKED);
+                          kIndicatorCheckedSelector);
   lv_obj_set_style_bg_color(widget->switch_obj, lv_color_white(), LV_PART_KNOB);
   lv_obj_set_style_bg_opa(widget->switch_obj, LV_OPA_COVER, LV_PART_KNOB);
   lv_obj_set_style_border_width(widget->switch_obj, 0, LV_PART_MAIN);

@@ -2,7 +2,10 @@
 #include "log.h"
 
 #include "AutomationServiceClient.h"
+#include "ControllerClient.h"
+#include "DeviceClient.h"
 #include "DeviceManagerClient.h"
+#include "EndpointClient.h"
 
 #include <algorithm>
 #include <cctype>
