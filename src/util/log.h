@@ -3,6 +3,10 @@
 
 #include <stdarg.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 typedef enum {
   LOG_LEVEL_ERROR = 0,
   LOG_LEVEL_WARN,
@@ -24,5 +28,9 @@ void log_vwrite(log_level_t level, const char *tag, const char *fmt, va_list arg
   log_write(LOG_LEVEL_INFO, (tag), (fmt), ##__VA_ARGS__)
 #define LOG_DEBUG(tag, fmt, ...) \
   log_write(LOG_LEVEL_DEBUG, (tag), (fmt), ##__VA_ARGS__)
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif
