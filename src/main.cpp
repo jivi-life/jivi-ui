@@ -61,8 +61,6 @@ static void on_tab_changed(uint32_t tab_index, const char *tab_name, void *user_
 }
 
 int main(void) {
-  log_set_level_from_env();
-
   lv_init();
 
   lv_display_t *display = lv_sdl_window_create(WINDOW_WIDTH, WINDOW_HEIGHT);

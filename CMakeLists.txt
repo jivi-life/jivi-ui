@@ -36,7 +36,6 @@ add_executable(lvgl_hello_world
   src/main.cpp
   src/util/font_loader.cpp
   src/util/dbus_jivi_api.cpp
-  src/util/log.cpp
   src/component/nav_bar.cpp
   src/component/home_screen.cpp
   src/component/name_editor.cpp

@@ -59,11 +59,5 @@ cmake --build build -j
 
 ## Logging
 
-`src/util/log.h` provides a reusable logging utility with level, tag, and
-timestamp output.
-
-Set runtime log level using `LOG_LEVEL`:
-
-```bash
-LOG_LEVEL=debug ./build/lvgl_hello_world
-```
+`src/util/log.h` is a compatibility wrapper that forwards logs to
+`shared-core/common/util/log.h`.
