@@ -52,6 +52,10 @@ static void apply_glass_surface(lv_obj_t *obj, int32_t radius) {
   lv_obj_set_style_bg_grad_color(obj, lv_color_hex(0x0C1018), 0);
   lv_obj_set_style_bg_grad_dir(obj, LV_GRAD_DIR_HOR, 0);
   lv_obj_set_style_bg_opa(obj, LV_OPA_80, 0);
+  lv_obj_set_style_opa_layered(obj, LV_OPA_70, 0);
+  lv_obj_set_style_blur_backdrop(obj, true, 0);
+  lv_obj_set_style_blur_radius(obj, 22, 0);
+  lv_obj_set_style_blur_quality(obj, LV_BLUR_QUALITY_PRECISION, 0);
   lv_obj_set_style_shadow_width(obj, 26, 0);
   lv_obj_set_style_shadow_spread(obj, 0, 0);
   lv_obj_set_style_shadow_color(obj, lv_color_hex(0xC4D5F5), 0);
