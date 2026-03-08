@@ -53,6 +53,7 @@ static void apply_glass_surface(lv_obj_t *obj, int32_t radius) {
   lv_obj_set_style_bg_grad_dir(obj, LV_GRAD_DIR_HOR, 0);
   lv_obj_set_style_bg_opa(obj, LV_OPA_80, 0);
   lv_obj_set_style_opa_layered(obj, LV_OPA_70, 0);
+  lv_obj_set_style_clip_corner(obj, true, 0);
   lv_obj_set_style_blur_backdrop(obj, true, 0);
   lv_obj_set_style_blur_radius(obj, 22, 0);
   lv_obj_set_style_blur_quality(obj, LV_BLUR_QUALITY_PRECISION, 0);
@@ -69,12 +70,21 @@ static void add_glass_highlight(lv_obj_t *parent, int32_t radius) {
 
   lv_obj_t *highlight = lv_obj_create(parent);
   lv_obj_remove_style_all(highlight);
-  lv_obj_set_size(highlight, lv_pct(100), lv_pct(48));
+  lv_obj_set_size(highlight, lv_pct(100), lv_pct(56));
   lv_obj_set_style_radius(highlight, radius, 0);
   lv_obj_set_style_bg_color(highlight, lv_color_hex(0xF7FBFF), 0);
   lv_obj_set_style_bg_grad_color(highlight, lv_color_hex(0xC7D8F3), 0);
   lv_obj_set_style_bg_grad_dir(highlight, LV_GRAD_DIR_VER, 0);
-  lv_obj_set_style_bg_opa(highlight, LV_OPA_20, 0);
+  lv_obj_set_style_bg_main_stop(highlight, 0, 0);
+  lv_obj_set_style_bg_grad_stop(highlight, 88, 0);
+  lv_obj_set_style_bg_opa(highlight, LV_OPA_10, 0);
+  lv_obj_set_style_blur_backdrop(highlight, false, 0);
+  lv_obj_set_style_blur_radius(highlight, 14, 0);
+  lv_obj_set_style_blur_quality(highlight, LV_BLUR_QUALITY_AUTO, 0);
+  lv_obj_set_style_shadow_width(highlight, 14, 0);
+  lv_obj_set_style_shadow_spread(highlight, 2, 0);
+  lv_obj_set_style_shadow_color(highlight, lv_color_hex(0xF4F8FF), 0);
+  lv_obj_set_style_shadow_opa(highlight, LV_OPA_10, 0);
   lv_obj_set_style_border_width(highlight, 0, 0);
   lv_obj_set_style_pad_all(highlight, 0, 0);
   lv_obj_add_flag(highlight, LV_OBJ_FLAG_IGNORE_LAYOUT);
