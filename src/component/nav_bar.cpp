@@ -100,7 +100,7 @@ lv_obj_t *create_bottom_nav_bar(lv_obj_t *parent,
     }
     lv_obj_center(button_label);
 
-    nav_button_ctx_t *ctx = malloc(sizeof(*ctx));
+    nav_button_ctx_t *ctx = (nav_button_ctx_t *)malloc(sizeof(*ctx));
     if (!ctx) {
       LOG_ERROR(LOG_TAG, "Failed to allocate tab context for index=%u", i);
       continue;

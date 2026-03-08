@@ -29,7 +29,7 @@ static uint8_t *read_file_bytes(const char *path, size_t *size_out) {
     return NULL;
   }
 
-  uint8_t *data = malloc((size_t)file_size);
+  uint8_t *data = (uint8_t *)malloc((size_t)file_size);
   if (!data) {
     fclose(fp);
     LOG_ERROR(LOG_TAG, "Failed to allocate %ld bytes for font: %s", file_size, path);

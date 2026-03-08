@@ -33,13 +33,13 @@ add_subdirectory(third_party/lvgl)
 target_link_libraries(lvgl PUBLIC SDL2::SDL2)
 
 add_executable(lvgl_hello_world
-  src/main.c
-  src/util/font_loader.c
+  src/main.cpp
+  src/util/font_loader.cpp
   src/util/dbus_jivi_api.cpp
-  src/util/log.c
-  src/component/nav_bar.c
-  src/component/home_screen.c
-  src/component/name_editor.c
+  src/util/log.cpp
+  src/component/nav_bar.cpp
+  src/component/home_screen.cpp
+  src/component/name_editor.cpp
   src/component/light_widget.cpp
   src/component/light_toggle_widget.cpp
   src/component/light_detail_widget.cpp

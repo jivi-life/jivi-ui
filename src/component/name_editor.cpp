@@ -35,23 +35,23 @@ static const char * const NAME_EDITOR_KB_MAP_KO[] = {
 
 static lv_buttonmatrix_ctrl_t ctrl_for_key(const char *txt) {
   if (!txt) {
-    return LV_BUTTONMATRIX_CTRL_POPOVER | 1;
+    return (lv_buttonmatrix_ctrl_t)(LV_BUTTONMATRIX_CTRL_POPOVER | 1);
   }
   if (strcmp(txt, "한/영") == 0 || strcmp(txt, "ABC") == 0 ||
       strcmp(txt, "abc") == 0 || strcmp(txt, "1#") == 0 ||
       strcmp(txt, "취소") == 0 || strcmp(txt, "완료") == 0) {
-    return LV_KEYBOARD_CTRL_BUTTON_FLAGS | 2;
+    return (lv_buttonmatrix_ctrl_t)(LV_KEYBOARD_CTRL_BUTTON_FLAGS | 2);
   }
   if (strcmp(txt, "공백") == 0) {
-    return 6;
+    return (lv_buttonmatrix_ctrl_t)6;
   }
   if (strcmp(txt, "지움") == 0) {
-    return LV_BUTTONMATRIX_CTRL_CHECKED | 2;
+    return (lv_buttonmatrix_ctrl_t)(LV_BUTTONMATRIX_CTRL_CHECKED | 2);
   }
   if (strcmp(txt, "<") == 0 || strcmp(txt, ">") == 0) {
-    return LV_BUTTONMATRIX_CTRL_CHECKED | 2;
+    return (lv_buttonmatrix_ctrl_t)(LV_BUTTONMATRIX_CTRL_CHECKED | 2);
   }
-  return LV_BUTTONMATRIX_CTRL_POPOVER | 1;
+  return (lv_buttonmatrix_ctrl_t)(LV_BUTTONMATRIX_CTRL_POPOVER | 1);
 }
 
 static void build_keyboard_ctrl_map(const char * const map[],
@@ -367,7 +367,7 @@ static void name_editor_keyboard_value_changed_cb(lv_event_t *event) {
   }
 
   name_editor_t *editor = (name_editor_t *)lv_event_get_user_data(event);
-  lv_obj_t *keyboard = lv_event_get_current_target(event);
+  lv_obj_t *keyboard = (lv_obj_t *)lv_event_get_current_target(event);
   if (!editor || !keyboard) {
     return;
   }

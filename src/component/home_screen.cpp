@@ -236,7 +236,7 @@ static void on_edit_button_clicked(lv_event_t *event) {
 static lv_obj_t *create_device_card(home_screen_t *home, const char *device_id,
                                     const char *device_name,
                                     const char *protocol_icon, bool is_error) {
-  home_device_card_ctx_t *ctx = calloc(1, sizeof(*ctx));
+  home_device_card_ctx_t *ctx = (home_device_card_ctx_t *)calloc(1, sizeof(*ctx));
   if (!ctx) {
     return NULL;
   }
