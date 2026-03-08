@@ -541,6 +541,17 @@ void occupy_widget_slots(bool occupied[kGridRows][kGridCols], int row, int col,
   }
 }
 
+bool has_any_free_cell(const bool occupied[kGridRows][kGridCols]) {
+  for (uint32_t r = 0; r < kGridRows; r++) {
+    for (uint32_t c = 0; c < kGridCols; c++) {
+      if (!occupied[r][c]) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 void on_widget_switch_changed(lv_event_t *event) {
   if (!event || lv_event_get_code(event) != LV_EVENT_VALUE_CHANGED) {
     return;
@@ -683,6 +694,10 @@ void home_screen_refresh(home_screen_t *home) {
   }
 
   for (int i = 0; i < device_count && i < JIVI_DBUS_LIST_MAX_COUNT; i++) {
+    if (!has_any_free_cell(occupied)) {
+      break;
+    }
+
     char device_name[JIVI_DBUS_ITEM_TEXT_LEN];
     char info_reply[JIVI_DBUS_REPLY_MAX];
     int brightness_percent = 68;
@@ -697,24 +712,6 @@ void home_screen_refresh(home_screen_t *home) {
 
     resolve_widget_state_from_endpoints(devices[i], &binding, &brightness_percent,
                                         &enabled);
-
-    uint32_t index = home->device_widget_count;
-    light_widget_create(&home->device_widgets[index], home->widget_list, home->font,
-                        device_name, brightness_percent, enabled);
-    home->bindings[index] = binding;
-    home->event_ctx[index].home = home;
-    home->event_ctx[index].index = index;
-
-    if (home->device_widgets[index].switch_obj) {
-      lv_obj_add_event_cb(home->device_widgets[index].switch_obj,
-                          on_widget_switch_changed, LV_EVENT_VALUE_CHANGED,
-                          &home->event_ctx[index]);
-    }
-    if (home->device_widgets[index].slider) {
-      lv_obj_add_event_cb(home->device_widgets[index].slider,
-                          on_widget_slider_released, LV_EVENT_RELEASED,
-                          &home->event_ctx[index]);
-    }
 
     int row_span = 1;
     if (binding.power_key[0] != '\0' && binding.brightness_key[0] != '\0') {
@@ -737,11 +734,25 @@ void home_screen_refresh(home_screen_t *home) {
     }
 
     if (chosen_row < 0) {
-      if (home->device_widgets[index].card) {
-        lv_obj_delete(home->device_widgets[index].card);
-        std::memset(&home->device_widgets[index], 0, sizeof(home->device_widgets[index]));
-      }
       continue;
+    }
+
+    uint32_t index = home->device_widget_count;
+    light_widget_create(&home->device_widgets[index], home->widget_list, home->font,
+                        device_name, brightness_percent, enabled);
+    home->bindings[index] = binding;
+    home->event_ctx[index].home = home;
+    home->event_ctx[index].index = index;
+
+    if (home->device_widgets[index].switch_obj) {
+      lv_obj_add_event_cb(home->device_widgets[index].switch_obj,
+                          on_widget_switch_changed, LV_EVENT_VALUE_CHANGED,
+                          &home->event_ctx[index]);
+    }
+    if (home->device_widgets[index].slider) {
+      lv_obj_add_event_cb(home->device_widgets[index].slider,
+                          on_widget_slider_released, LV_EVENT_RELEASED,
+                          &home->event_ctx[index]);
     }
 
     lv_obj_clear_flag(home->device_widgets[index].card, LV_OBJ_FLAG_HIDDEN);
