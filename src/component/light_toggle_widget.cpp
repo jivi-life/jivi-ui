@@ -31,9 +31,9 @@ extern "C" void light_toggle_widget_create(light_toggle_widget_t *widget,
   widget->card = lv_obj_create(parent);
   lv_obj_remove_style_all(widget->card);
   lv_obj_set_size(widget->card, lv_pct(100), 128);
-  lv_obj_set_style_bg_color(widget->card, lv_color_hex(0x808080), 0);
-  lv_obj_set_style_bg_opa(widget->card, LV_OPA_COVER, 0);
-  lv_obj_set_style_radius(widget->card, 34, 0);
+  lv_obj_set_style_bg_color(widget->card, lv_color_black(), 0);
+  lv_obj_set_style_bg_opa(widget->card, LV_OPA_50, 0);
+  lv_obj_set_style_radius(widget->card, 16, 0);
   lv_obj_set_style_border_width(widget->card, 0, 0);
   lv_obj_set_style_pad_left(widget->card, 48, 0);
   lv_obj_set_style_pad_right(widget->card, 48, 0);

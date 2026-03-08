@@ -87,9 +87,9 @@ extern "C" void light_widget_create(light_widget_t *widget, lv_obj_t *parent,
   widget->card = lv_obj_create(parent);
   lv_obj_remove_style_all(widget->card);
   lv_obj_set_size(widget->card, lv_pct(100), 190);
-  lv_obj_set_style_bg_color(widget->card, lv_color_hex(0x808080), 0);
-  lv_obj_set_style_bg_opa(widget->card, LV_OPA_COVER, 0);
-  lv_obj_set_style_radius(widget->card, 22, 0);
+  lv_obj_set_style_bg_color(widget->card, lv_color_black(), 0);
+  lv_obj_set_style_bg_opa(widget->card, LV_OPA_50, 0);
+  lv_obj_set_style_radius(widget->card, 16, 0);
   lv_obj_set_style_pad_left(widget->card, 28, 0);
   lv_obj_set_style_pad_right(widget->card, 28, 0);
   lv_obj_set_style_pad_top(widget->card, 20, 0);

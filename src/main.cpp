@@ -74,6 +74,8 @@ int main(void) {
 
   lv_obj_t *screen = lv_screen_active();
   lv_obj_set_style_pad_all(screen, 0, 0);
+  lv_obj_set_style_bg_color(screen, lv_color_hex(0x303030), 0);
+  lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, 0);
   lv_obj_set_layout(screen, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(screen, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_flex_align(screen, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START,
