@@ -23,6 +23,10 @@ option(JIVI_DBUS_USE_SSH_DEFAULT
        "Use SSH for D-Bus command execution by default" OFF)
 set(JIVI_DBUS_SSH_TARGET_DEFAULT "" CACHE STRING
     "Default SSH target for remote D-Bus (e.g. user@host)")
+set(JIVI_PREFIX "/opt/jivi" CACHE PATH
+    "Prefix for Jivi-installed dependencies (e.g. sdbus-c++)")
+set(SDBUS_INCLUDE_DIRS "${JIVI_PREFIX}/include" "${JIVI_PREFIX}/include/sdbus-c++")
+set(SDBUS_LIBRARY "${JIVI_PREFIX}/lib/libsdbus-c++.so")
 
 find_package(SDL2 REQUIRED)
 add_subdirectory(third_party/lvgl)
@@ -31,7 +35,7 @@ target_link_libraries(lvgl PUBLIC SDL2::SDL2)
 add_executable(lvgl_hello_world
   src/main.c
   src/util/font_loader.c
-  src/util/dbus_jivi_api.c
+  src/util/dbus_jivi_api.cpp
   src/util/log.c
   src/component/nav_bar.c
   src/component/home_screen.c
@@ -39,10 +43,19 @@ add_executable(lvgl_hello_world
   src/component/light_widget.cpp
   src/component/light_toggle_widget.cpp
   src/component/light_detail_widget.cpp
+  ../shared-core/client/devicemanager/DeviceManagerClient.cpp
+  ../shared-core/client/devicemanager/DeviceClient.cpp
+  ../shared-core/client/devicemanager/EndpointClient.cpp
+  ../shared-core/client/devicemanager/ControllerClient.cpp
+  ../shared-core/client/automationservice/AutomationServiceClient.cpp
 )
 
 target_include_directories(lvgl_hello_world PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}
+  ${CMAKE_CURRENT_SOURCE_DIR}/../shared-core/client/devicemanager
+  ${CMAKE_CURRENT_SOURCE_DIR}/../shared-core/client/automationservice
+  ${CMAKE_CURRENT_SOURCE_DIR}/../shared-core/common
+  ${SDBUS_INCLUDE_DIRS}
 )
 
 target_compile_definitions(lvgl_hello_world PRIVATE
@@ -62,6 +75,7 @@ endif()
 target_link_libraries(lvgl_hello_world PRIVATE
   lvgl::lvgl
   SDL2::SDL2
+  ${SDBUS_LIBRARY}
 )
 
 add_custom_command(TARGET lvgl_hello_world POST_BUILD

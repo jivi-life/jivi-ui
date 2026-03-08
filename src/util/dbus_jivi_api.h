@@ -5,6 +5,10 @@
 #include <stdint.h>
 #include <stddef.h>
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 #define JIVI_DBUS_REPLY_MAX 8192
 #define JIVI_DBUS_ITEM_TEXT_LEN 256
 #define JIVI_DBUS_LIST_MAX_COUNT 128
@@ -49,5 +53,9 @@ int jivi_dbus_automation_request_update_rule(const char *tx_id,
                                              size_t reply_size);
 int jivi_dbus_automation_request_delete_rule(const char *tx_id, int32_t rule_id,
                                              char *reply, size_t reply_size);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif
