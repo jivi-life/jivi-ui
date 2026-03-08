@@ -38,10 +38,7 @@ add_executable(lvgl_hello_world
   src/util/dbus_jivi_api.cpp
   src/component/nav_bar.cpp
   src/component/home_screen.cpp
-  src/component/name_editor.cpp
   src/component/light_widget.cpp
-  src/component/light_toggle_widget.cpp
-  src/component/light_detail_widget.cpp
   ../shared-core/client/devicemanager/DeviceManagerClient.cpp
   ../shared-core/client/devicemanager/DeviceClient.cpp
   ../shared-core/client/devicemanager/EndpointClient.cpp

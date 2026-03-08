@@ -103,7 +103,6 @@ int main(void) {
   lv_obj_add_flag(app_state.placeholder_label, LV_OBJ_FLAG_HIDDEN);
 
   home_screen_create(&app_state.home_screen, content_area, korean_font);
-  home_screen_refresh(&app_state.home_screen);
 
   create_bottom_nav_bar(screen, NULL, korean_font,
                                       on_tab_changed, &app_state);
