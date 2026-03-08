@@ -14,6 +14,16 @@ void set_font_if_present(lv_obj_t *obj, const lv_font_t *font) {
   }
 }
 
+void set_compact_label_style(lv_obj_t *label, const lv_font_t *font) {
+  if (!label) {
+    return;
+  }
+
+  set_font_if_present(label, font);
+  lv_obj_set_style_transform_scale_x(label, 224, 0); // 256 = 100%
+  lv_obj_set_style_transform_scale_y(label, 224, 0); // ~87.5%
+}
+
 void set_interactive_state(light_widget_t *widget, bool enabled) {
   if (!widget || !widget->slider) {
     return;
@@ -79,12 +89,12 @@ extern "C" void light_widget_create(light_widget_t *widget, lv_obj_t *parent,
   lv_obj_set_size(widget->card, lv_pct(100), 190);
   lv_obj_set_style_bg_color(widget->card, lv_color_hex(0x808080), 0);
   lv_obj_set_style_bg_opa(widget->card, LV_OPA_COVER, 0);
-  lv_obj_set_style_radius(widget->card, 34, 0);
-  lv_obj_set_style_pad_left(widget->card, 48, 0);
-  lv_obj_set_style_pad_right(widget->card, 48, 0);
-  lv_obj_set_style_pad_top(widget->card, 28, 0);
-  lv_obj_set_style_pad_bottom(widget->card, 30, 0);
-  lv_obj_set_style_pad_row(widget->card, 28, 0);
+  lv_obj_set_style_radius(widget->card, 22, 0);
+  lv_obj_set_style_pad_left(widget->card, 28, 0);
+  lv_obj_set_style_pad_right(widget->card, 28, 0);
+  lv_obj_set_style_pad_top(widget->card, 20, 0);
+  lv_obj_set_style_pad_bottom(widget->card, 20, 0);
+  lv_obj_set_style_pad_row(widget->card, 20, 0);
   lv_obj_set_style_border_width(widget->card, 0, 0);
   lv_obj_set_layout(widget->card, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(widget->card, LV_FLEX_FLOW_COLUMN);
@@ -103,11 +113,13 @@ extern "C" void light_widget_create(light_widget_t *widget, lv_obj_t *parent,
 
   lv_obj_t *title_label = lv_label_create(top_row);
   lv_label_set_text(title_label, title ? title : "조명");
-  set_font_if_present(title_label, font);
+  lv_obj_set_width(title_label, lv_pct(68));
+  lv_label_set_long_mode(title_label, LV_LABEL_LONG_DOT);
+  set_compact_label_style(title_label, font);
   lv_obj_set_style_text_color(title_label, lv_color_white(), 0);
 
   widget->switch_obj = lv_switch_create(top_row);
-  lv_obj_set_size(widget->switch_obj, 66, 38);
+  lv_obj_set_size(widget->switch_obj, 52, 30);
   lv_obj_set_style_bg_color(widget->switch_obj, lv_color_hex(0xA3A3A3), LV_PART_MAIN);
   lv_obj_set_style_bg_opa(widget->switch_obj, LV_OPA_COVER, LV_PART_MAIN);
   lv_obj_set_style_bg_color(widget->switch_obj, lv_color_hex(0xB24DFF),
@@ -129,12 +141,13 @@ extern "C" void light_widget_create(light_widget_t *widget, lv_obj_t *parent,
   lv_obj_set_flex_flow(bottom_row, LV_FLEX_FLOW_ROW);
   lv_obj_set_flex_align(bottom_row, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER,
                         LV_FLEX_ALIGN_CENTER);
-  lv_obj_set_style_pad_column(bottom_row, 18, 0);
+  lv_obj_set_style_pad_column(bottom_row, 12, 0);
 
   lv_obj_t *brightness_label = lv_label_create(bottom_row);
   lv_label_set_text(brightness_label, "밝기");
-  lv_obj_set_width(brightness_label, 58);
-  set_font_if_present(brightness_label, font);
+  lv_obj_set_width(brightness_label, 42);
+  lv_label_set_long_mode(brightness_label, LV_LABEL_LONG_DOT);
+  set_compact_label_style(brightness_label, font);
   lv_obj_set_style_text_color(brightness_label, lv_color_hex(0xE5E7EB), 0);
 
   widget->slider = lv_slider_create(bottom_row);
@@ -157,7 +170,9 @@ extern "C" void light_widget_create(light_widget_t *widget, lv_obj_t *parent,
 
   widget->value_label = lv_label_create(bottom_row);
   lv_label_set_text_fmt(widget->value_label, "%d%%", brightness_percent);
-  set_font_if_present(widget->value_label, font);
+  lv_obj_set_width(widget->value_label, 48);
+  lv_label_set_long_mode(widget->value_label, LV_LABEL_LONG_DOT);
+  set_compact_label_style(widget->value_label, font);
   lv_obj_set_style_text_color(widget->value_label, lv_color_hex(0xF3F4F6), 0);
 
   if (enabled) {
