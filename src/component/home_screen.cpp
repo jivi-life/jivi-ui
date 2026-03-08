@@ -11,6 +11,9 @@ static const char *LOG_TAG = "home_screen";
 
 namespace {
 
+constexpr uint32_t kGridCols = 3;
+constexpr uint32_t kGridRows = 5;
+
 void unescape_json_string_inplace(char *s) {
   if (!s) {
     return;
@@ -514,6 +517,30 @@ void resolve_widget_state_from_endpoints(const char *device_id,
   }
 }
 
+bool can_place_widget(const bool occupied[kGridRows][kGridCols], int row, int col,
+                      int row_span) {
+  if (row < 0 || col < 0 || row_span <= 0) {
+    return false;
+  }
+  if (col >= (int)kGridCols || row + row_span > (int)kGridRows) {
+    return false;
+  }
+
+  for (int r = row; r < row + row_span; r++) {
+    if (occupied[r][col]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+void occupy_widget_slots(bool occupied[kGridRows][kGridCols], int row, int col,
+                         int row_span) {
+  for (int r = row; r < row + row_span; r++) {
+    occupied[r][col] = true;
+  }
+}
+
 void on_widget_switch_changed(lv_event_t *event) {
   if (!event || lv_event_get_code(event) != LV_EVENT_VALUE_CHANGED) {
     return;
@@ -591,14 +618,20 @@ void home_screen_create(home_screen_t *home, lv_obj_t *parent,
   lv_obj_set_size(home->widget_list, lv_pct(100), lv_pct(100));
   lv_obj_set_style_border_width(home->widget_list, 0, 0);
   lv_obj_set_style_bg_opa(home->widget_list, LV_OPA_TRANSP, 0);
-  lv_obj_set_style_pad_all(home->widget_list, 0, 0);
+  lv_obj_set_style_pad_left(home->widget_list, 0, 0);
+  lv_obj_set_style_pad_right(home->widget_list, 0, 0);
+  lv_obj_set_style_pad_top(home->widget_list, 0, 0);
+  lv_obj_set_style_pad_bottom(home->widget_list, 0, 0);
   lv_obj_set_style_pad_row(home->widget_list, 12, 0);
-  lv_obj_set_layout(home->widget_list, LV_LAYOUT_FLEX);
-  lv_obj_set_flex_flow(home->widget_list, LV_FLEX_FLOW_COLUMN);
-  lv_obj_set_flex_align(home->widget_list, LV_FLEX_ALIGN_START,
-                        LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
-  lv_obj_set_scroll_dir(home->widget_list, LV_DIR_VER);
-  lv_obj_set_scrollbar_mode(home->widget_list, LV_SCROLLBAR_MODE_AUTO);
+  lv_obj_set_style_pad_column(home->widget_list, 12, 0);
+  lv_obj_set_scrollbar_mode(home->widget_list, LV_SCROLLBAR_MODE_OFF);
+  lv_obj_set_layout(home->widget_list, LV_LAYOUT_GRID);
+
+  static int32_t col_dsc[] = {LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1),
+                              LV_GRID_TEMPLATE_LAST};
+  static int32_t row_dsc[] = {LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_FR(1),
+                              LV_GRID_FR(1), LV_GRID_FR(1), LV_GRID_TEMPLATE_LAST};
+  lv_obj_set_grid_dsc_array(home->widget_list, col_dsc, row_dsc);
 
   home_screen_refresh(home);
   LOG_DEBUG(LOG_TAG, "Home screen created (light widgets from device list)");
@@ -624,6 +657,7 @@ void home_screen_refresh(home_screen_t *home) {
   char devices[JIVI_DBUS_LIST_MAX_COUNT][JIVI_DBUS_ITEM_TEXT_LEN];
   int device_count =
       jivi_dbus_get_device_id_path_list(devices, JIVI_DBUS_LIST_MAX_COUNT);
+  bool occupied[kGridRows][kGridCols] = {{false}};
 
   home->device_widget_count = 0;
   lv_obj_clean(home->widget_list);
@@ -681,6 +715,41 @@ void home_screen_refresh(home_screen_t *home) {
                           on_widget_slider_released, LV_EVENT_RELEASED,
                           &home->event_ctx[index]);
     }
+
+    int row_span = 1;
+    if (binding.power_key[0] != '\0' && binding.brightness_key[0] != '\0') {
+      row_span = (binding.brightness_max_value > 100) ? 3 : 2;
+    }
+
+    int chosen_row = -1;
+    int chosen_col = -1;
+    for (int r = 0; r < (int)kGridRows; r++) {
+      for (int c = 0; c < (int)kGridCols; c++) {
+        if (can_place_widget(occupied, r, c, row_span)) {
+          chosen_row = r;
+          chosen_col = c;
+          break;
+        }
+      }
+      if (chosen_row >= 0) {
+        break;
+      }
+    }
+
+    if (chosen_row < 0) {
+      if (home->device_widgets[index].card) {
+        lv_obj_delete(home->device_widgets[index].card);
+        std::memset(&home->device_widgets[index], 0, sizeof(home->device_widgets[index]));
+      }
+      continue;
+    }
+
+    lv_obj_clear_flag(home->device_widgets[index].card, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_size(home->device_widgets[index].card, lv_pct(100), lv_pct(100));
+    lv_obj_set_grid_cell(home->device_widgets[index].card, LV_GRID_ALIGN_STRETCH,
+                         chosen_col, 1, LV_GRID_ALIGN_STRETCH, chosen_row,
+                         row_span);
+    occupy_widget_slots(occupied, chosen_row, chosen_col, row_span);
 
     home->device_widget_count = index + 1;
   }
