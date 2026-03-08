@@ -6,6 +6,7 @@
 #include <SDL.h>
 #include "src/component/home_screen.h"
 #include "src/component/nav_bar.h"
+#include "src/component/ui_style.h"
 #include "src/util/font_loader.h"
 #include "src/util/log.h"
 
@@ -74,7 +75,7 @@ int main(void) {
 
   lv_obj_t *screen = lv_screen_active();
   lv_obj_set_style_pad_all(screen, 0, 0);
-  lv_obj_set_style_bg_color(screen, lv_color_hex(0x303030), 0);
+  lv_obj_set_style_bg_color(screen, lv_color_hex(ui_style::kScreenBgHex), 0);
   lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, 0);
   lv_obj_set_layout(screen, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(screen, LV_FLEX_FLOW_COLUMN);

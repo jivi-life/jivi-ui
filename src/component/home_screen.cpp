@@ -1,5 +1,6 @@
 #include "home_screen.h"
 
+#include "ui_style.h"
 #include "src/util/dbus_jivi_api.h"
 #include "src/util/log.h"
 #include <cctype>
@@ -641,25 +642,42 @@ void home_screen_create(home_screen_t *home, lv_obj_t *parent,
   lv_obj_set_size(home->container, lv_pct(100), lv_pct(100));
   lv_obj_set_style_border_width(home->container, 0, 0);
   lv_obj_set_style_bg_opa(home->container, LV_OPA_TRANSP, 0);
-  lv_obj_set_style_pad_left(home->container, 20, 0);
-  lv_obj_set_style_pad_right(home->container, 20, 0);
-  lv_obj_set_style_pad_top(home->container, 16, 0);
-  lv_obj_set_style_pad_bottom(home->container, 16, 0);
+  lv_obj_set_style_pad_left(home->container, ui_style::kHomeContainerPadLeft, 0);
+  lv_obj_set_style_pad_right(home->container, ui_style::kHomeContainerPadRight, 0);
+  lv_obj_set_style_pad_top(home->container, ui_style::kHomeContainerPadTop, 0);
+  lv_obj_set_style_pad_bottom(home->container, ui_style::kHomeContainerPadBottom, 0);
   lv_obj_set_layout(home->container, LV_LAYOUT_FLEX);
   lv_obj_set_flex_flow(home->container, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_flex_align(home->container, LV_FLEX_ALIGN_START,
                         LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
 
-  home->widget_list = lv_obj_create(home->container);
+  home->widget_box = lv_obj_create(home->container);
+  lv_obj_set_size(home->widget_box, lv_pct(100), lv_pct(100));
+  lv_obj_set_flex_grow(home->widget_box, 1);
+  lv_obj_set_style_border_width(home->widget_box, 0, 0);
+  lv_obj_set_style_bg_color(home->widget_box, lv_color_hex(ui_style::kGridBoxBgHex), 0);
+  lv_obj_set_style_bg_opa(home->widget_box, ui_style::kGridBoxBgOpa, 0);
+  lv_obj_set_style_radius(home->widget_box, ui_style::kGridBoxRadius, 0);
+  lv_obj_set_style_pad_left(home->widget_box, ui_style::kGridBoxPad, 0);
+  lv_obj_set_style_pad_right(home->widget_box, ui_style::kGridBoxPad, 0);
+  lv_obj_set_style_pad_top(home->widget_box, ui_style::kGridBoxPad, 0);
+  lv_obj_set_style_pad_bottom(home->widget_box, ui_style::kGridBoxPad, 0);
+  lv_obj_set_layout(home->widget_box, LV_LAYOUT_FLEX);
+  lv_obj_set_flex_flow(home->widget_box, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_flex_align(home->widget_box, LV_FLEX_ALIGN_START,
+                        LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+
+  home->widget_list = lv_obj_create(home->widget_box);
   lv_obj_set_size(home->widget_list, lv_pct(100), lv_pct(100));
+  lv_obj_set_flex_grow(home->widget_list, 1);
   lv_obj_set_style_border_width(home->widget_list, 0, 0);
   lv_obj_set_style_bg_opa(home->widget_list, LV_OPA_TRANSP, 0);
   lv_obj_set_style_pad_left(home->widget_list, 0, 0);
   lv_obj_set_style_pad_right(home->widget_list, 0, 0);
   lv_obj_set_style_pad_top(home->widget_list, 0, 0);
   lv_obj_set_style_pad_bottom(home->widget_list, 0, 0);
-  lv_obj_set_style_pad_row(home->widget_list, 12, 0);
-  lv_obj_set_style_pad_column(home->widget_list, 12, 0);
+  lv_obj_set_style_pad_row(home->widget_list, ui_style::kGridGap, 0);
+  lv_obj_set_style_pad_column(home->widget_list, ui_style::kGridGap, 0);
   lv_obj_set_scrollbar_mode(home->widget_list, LV_SCROLLBAR_MODE_OFF);
   lv_obj_set_layout(home->widget_list, LV_LAYOUT_GRID);
 

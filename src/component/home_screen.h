@@ -24,6 +24,7 @@ typedef struct {
 
 typedef struct home_screen_t {
   lv_obj_t *container;
+  lv_obj_t *widget_box;
   lv_obj_t *widget_list;
   const lv_font_t *font;
   light_widget_t device_widgets[JIVI_DBUS_LIST_MAX_COUNT];

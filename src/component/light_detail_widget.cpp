@@ -1,5 +1,6 @@
 #include "light_detail_widget.h"
 
+#include "ui_style.h"
 #include <cstring>
 
 namespace {
@@ -53,9 +54,9 @@ extern "C" void light_detail_widget_create(light_detail_widget_t *widget,
   widget->card = lv_obj_create(parent);
   lv_obj_remove_style_all(widget->card);
   lv_obj_set_size(widget->card, lv_pct(100), 520);
-  lv_obj_set_style_bg_color(widget->card, lv_color_black(), 0);
-  lv_obj_set_style_bg_opa(widget->card, LV_OPA_50, 0);
-  lv_obj_set_style_radius(widget->card, 16, 0);
+  lv_obj_set_style_bg_color(widget->card, lv_color_hex(ui_style::kWidgetCardBgHex), 0);
+  lv_obj_set_style_bg_opa(widget->card, ui_style::kWidgetCardBgOpa, 0);
+  lv_obj_set_style_radius(widget->card, ui_style::kWidgetCardRadius, 0);
   lv_obj_set_style_border_width(widget->card, 0, 0);
   lv_obj_set_style_pad_left(widget->card, 48, 0);
   lv_obj_set_style_pad_right(widget->card, 48, 0);
@@ -81,10 +82,13 @@ extern "C" void light_detail_widget_create(light_detail_widget_t *widget,
   lv_obj_set_style_text_color(title_label, lv_color_white(), 0);
 
   widget->switch_obj = lv_switch_create(top_row);
-  lv_obj_set_size(widget->switch_obj, 66, 38);
-  lv_obj_set_style_bg_color(widget->switch_obj, lv_color_hex(0xA3A3A3), LV_PART_MAIN);
+  lv_obj_set_size(widget->switch_obj, ui_style::kSwitchDefaultWidth,
+                  ui_style::kSwitchDefaultHeight);
+  lv_obj_set_style_bg_color(widget->switch_obj,
+                            lv_color_hex(ui_style::kSwitchMainOffHex), LV_PART_MAIN);
   lv_obj_set_style_bg_opa(widget->switch_obj, LV_OPA_COVER, LV_PART_MAIN);
-  lv_obj_set_style_bg_color(widget->switch_obj, lv_color_hex(0xB24DFF),
+  lv_obj_set_style_bg_color(widget->switch_obj,
+                            lv_color_hex(ui_style::kSwitchIndicatorOnHex),
                             kIndicatorCheckedSelector);
   lv_obj_set_style_bg_opa(widget->switch_obj, LV_OPA_COVER,
                           kIndicatorCheckedSelector);
