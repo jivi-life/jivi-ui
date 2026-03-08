@@ -104,8 +104,11 @@ int main(void) {
 
   home_screen_create(&app_state.home_screen, content_area, korean_font);
 
-  create_bottom_nav_bar(screen, NULL, korean_font,
-                                      on_tab_changed, &app_state);
+  lv_obj_t *nav_bar = create_bottom_nav_bar(screen, NULL, korean_font,
+                                            on_tab_changed, &app_state);
+  if (nav_bar) {
+    lv_obj_move_to_index(nav_bar, 0);
+  }
 
   while (1) {
     uint32_t delay_ms = lv_timer_handler();
