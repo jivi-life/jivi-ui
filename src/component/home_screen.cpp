@@ -3,6 +3,7 @@
 #include "src/util/dbus_jivi_api.h"
 #include "src/util/log.h"
 #include <cctype>
+#include <cstdlib>
 #include <cstdio>
 #include <cstring>
 
@@ -273,6 +274,34 @@ bool parse_int_from_token(const char *token, int *out_value) {
   return true;
 }
 
+bool parse_raw_int_from_token(const char *token, int *out_value) {
+  if (!token || !out_value) {
+    return false;
+  }
+
+  char value[64];
+  std::snprintf(value, sizeof(value), "%s", token);
+  trim_token(value);
+  unescape_json_string_inplace(value);
+
+  size_t len = strlen(value);
+  if (len >= 2 && value[0] == '"' && value[len - 1] == '"') {
+    value[len - 1] = '\0';
+    memmove(value, value + 1, len - 1);
+  }
+
+  char *end_ptr = nullptr;
+  long parsed = std::strtol(value, &end_ptr, 10);
+  if (end_ptr == value || *end_ptr != '\0') {
+    return false;
+  }
+  if (parsed < 0) {
+    parsed = 0;
+  }
+  *out_value = static_cast<int>(parsed);
+  return true;
+}
+
 void extract_device_name(const char *reply, const char *fallback_name, char *name,
                          size_t name_size) {
   if (!name || name_size == 0) {
@@ -294,13 +323,88 @@ void extract_device_name(const char *reply, const char *fallback_name, char *nam
   }
 }
 
+bool key_prefers_boolean_value(const char *key) {
+  return key && strcmp(key, "on") == 0;
+}
+
+bool send_endpoint_state_string(const home_widget_binding_t *binding, const char *key,
+                                const char *value) {
+  if (!binding || !binding->valid || !key || key[0] == '\0' || !value) {
+    return false;
+  }
+
+  char state_json[256];
+  std::snprintf(state_json, sizeof(state_json), "{\"%s\":\"%s\"}", key, value);
+
+  char reply[JIVI_DBUS_REPLY_MAX];
+  int rc = jivi_dbus_endpoint_set_state(binding->endpoint_path, state_json, reply,
+                                        sizeof(reply));
+  if (rc != 0) {
+    LOG_ERROR(LOG_TAG, "Endpoint set state failed: endpoint=%s payload=%s",
+              binding->endpoint_path, state_json);
+    return false;
+  }
+  return true;
+}
+
+bool send_endpoint_state_bool(const home_widget_binding_t *binding, const char *key,
+                              bool value) {
+  if (!binding || !binding->valid || !key || key[0] == '\0') {
+    return false;
+  }
+
+  char state_json[256];
+  std::snprintf(state_json, sizeof(state_json), "{\"%s\":%s}", key,
+                value ? "true" : "false");
+
+  char reply[JIVI_DBUS_REPLY_MAX];
+  int rc = jivi_dbus_endpoint_set_state(binding->endpoint_path, state_json, reply,
+                                        sizeof(reply));
+  if (rc != 0) {
+    LOG_ERROR(LOG_TAG, "Endpoint set state failed: endpoint=%s payload=%s",
+              binding->endpoint_path, state_json);
+    return false;
+  }
+  return true;
+}
+
+bool send_endpoint_state_int(const home_widget_binding_t *binding, const char *key,
+                             int value_percent) {
+  if (!binding || !binding->valid || !key || key[0] == '\0') {
+    return false;
+  }
+
+  int max_value = binding->brightness_max_value > 100 ? binding->brightness_max_value
+                                                       : 100;
+  int raw_value = value_percent;
+  if (max_value > 100) {
+    raw_value = (value_percent * max_value + 50) / 100;
+  }
+
+  char state_json[256];
+  std::snprintf(state_json, sizeof(state_json), "{\"%s\":%d}", key, raw_value);
+
+  char reply[JIVI_DBUS_REPLY_MAX];
+  int rc = jivi_dbus_endpoint_set_state(binding->endpoint_path, state_json, reply,
+                                        sizeof(reply));
+  if (rc != 0) {
+    LOG_ERROR(LOG_TAG, "Endpoint set state failed: endpoint=%s payload=%s",
+              binding->endpoint_path, state_json);
+    return false;
+  }
+  return true;
+}
+
 void resolve_widget_state_from_endpoints(const char *device_id,
+                                         home_widget_binding_t *out_binding,
                                          int *out_brightness_percent,
                                          bool *out_enabled) {
-  if (!device_id || !out_brightness_percent || !out_enabled) {
+  if (!device_id || !out_binding || !out_brightness_percent || !out_enabled) {
     return;
   }
 
+  std::memset(out_binding, 0, sizeof(*out_binding));
+  out_binding->brightness_max_value = 100;
   *out_brightness_percent = 68;
   *out_enabled = true;
 
@@ -316,17 +420,21 @@ void resolve_widget_state_from_endpoints(const char *device_id,
   static const char *kBrightnessKeys[] = {"brightness", "level", "dimmer",
                                           "brightness_left", "brightness_right"};
 
-  bool found_power = false;
-  bool found_brightness = false;
+  home_widget_binding_t best_binding = {};
+  int best_brightness = *out_brightness_percent;
+  bool best_enabled = *out_enabled;
+  int best_score = -1;
 
   for (int i = 0; i < endpoint_count; i++) {
-    char endpoint_path[JIVI_DBUS_ITEM_TEXT_LEN * 2];
-    std::snprintf(endpoint_path, sizeof(endpoint_path),
+    home_widget_binding_t candidate = {};
+    std::snprintf(candidate.endpoint_path, sizeof(candidate.endpoint_path),
                   "/com/jivi/DeviceManager/Device/%s/%s", device_id,
                   endpoint_ids[i]);
+    candidate.valid = true;
+    candidate.brightness_max_value = 100;
 
     char state_reply[JIVI_DBUS_REPLY_MAX];
-    if (jivi_dbus_endpoint_get_state(endpoint_path, state_reply,
+    if (jivi_dbus_endpoint_get_state(candidate.endpoint_path, state_reply,
                                      sizeof(state_reply)) != 0) {
       continue;
     }
@@ -341,38 +449,117 @@ void resolve_widget_state_from_endpoints(const char *device_id,
       continue;
     }
 
+    bool found_power = false;
+    bool found_brightness = false;
+    bool candidate_enabled = *out_enabled;
+    int candidate_brightness = *out_brightness_percent;
+
     for (const char *key : kPowerKeys) {
-      if (found_power) {
-        break;
-      }
       char token[128];
       if (json_extract_value_token(state_obj, key, token, sizeof(token))) {
         bool enabled = true;
         if (parse_bool_from_token(token, &enabled)) {
-          *out_enabled = enabled;
+          std::snprintf(candidate.power_key, sizeof(candidate.power_key), "%s", key);
+          candidate_enabled = enabled;
           found_power = true;
+          break;
         }
       }
     }
 
     for (const char *key : kBrightnessKeys) {
-      if (found_brightness) {
-        break;
-      }
       char token[128];
       if (json_extract_value_token(state_obj, key, token, sizeof(token))) {
         int brightness = 68;
         if (parse_int_from_token(token, &brightness)) {
-          *out_brightness_percent = brightness;
+          std::snprintf(candidate.brightness_key, sizeof(candidate.brightness_key),
+                        "%s", key);
+          candidate_brightness = brightness;
           found_brightness = true;
+
+          int raw_value = 0;
+          if (parse_raw_int_from_token(token, &raw_value) && raw_value > 100) {
+            candidate.brightness_max_value = raw_value > 255 ? raw_value : 255;
+          }
+          break;
         }
       }
     }
 
-    if (found_power && found_brightness) {
+    int score = static_cast<int>(found_power) + static_cast<int>(found_brightness);
+    if (score > best_score) {
+      best_score = score;
+      best_binding = candidate;
+      best_enabled = candidate_enabled;
+      best_brightness = candidate_brightness;
+    }
+
+    if (score == 2) {
       break;
     }
   }
+
+  if (best_score >= 0 && best_binding.valid) {
+    *out_binding = best_binding;
+    *out_enabled = best_enabled;
+    *out_brightness_percent = best_brightness;
+    return;
+  }
+
+  if (endpoint_count > 0) {
+    std::snprintf(out_binding->endpoint_path, sizeof(out_binding->endpoint_path),
+                  "/com/jivi/DeviceManager/Device/%s/%s", device_id,
+                  endpoint_ids[0]);
+    out_binding->valid = true;
+  }
+}
+
+void on_widget_switch_changed(lv_event_t *event) {
+  if (!event || lv_event_get_code(event) != LV_EVENT_VALUE_CHANGED) {
+    return;
+  }
+
+  auto *ctx = static_cast<home_widget_event_ctx_t *>(lv_event_get_user_data(event));
+  if (!ctx || !ctx->home || ctx->index >= ctx->home->device_widget_count) {
+    return;
+  }
+
+  home_widget_binding_t *binding = &ctx->home->bindings[ctx->index];
+  light_widget_t *widget = &ctx->home->device_widgets[ctx->index];
+  if (!binding->valid || !widget->switch_obj) {
+    return;
+  }
+
+  const bool enabled = lv_obj_has_state(widget->switch_obj, LV_STATE_CHECKED);
+  if (binding->power_key[0] == '\0') {
+    return;
+  }
+
+  if (key_prefers_boolean_value(binding->power_key)) {
+    send_endpoint_state_bool(binding, binding->power_key, enabled);
+  } else {
+    send_endpoint_state_string(binding, binding->power_key, enabled ? "on" : "off");
+  }
+}
+
+void on_widget_slider_released(lv_event_t *event) {
+  if (!event || lv_event_get_code(event) != LV_EVENT_RELEASED) {
+    return;
+  }
+
+  auto *ctx = static_cast<home_widget_event_ctx_t *>(lv_event_get_user_data(event));
+  if (!ctx || !ctx->home || ctx->index >= ctx->home->device_widget_count) {
+    return;
+  }
+
+  home_widget_binding_t *binding = &ctx->home->bindings[ctx->index];
+  light_widget_t *widget = &ctx->home->device_widgets[ctx->index];
+  if (!binding->valid || !widget->slider || binding->brightness_key[0] == '\0') {
+    return;
+  }
+
+  int brightness = lv_slider_get_value(widget->slider);
+  send_endpoint_state_int(binding, binding->brightness_key, brightness);
 }
 
 } // namespace
@@ -466,6 +653,7 @@ void home_screen_refresh(home_screen_t *home) {
     char info_reply[JIVI_DBUS_REPLY_MAX];
     int brightness_percent = 68;
     bool enabled = true;
+    home_widget_binding_t binding = {};
 
     if (jivi_dbus_device_get_info(devices[i], info_reply, sizeof(info_reply)) == 0) {
       extract_device_name(info_reply, devices[i], device_name, sizeof(device_name));
@@ -473,12 +661,28 @@ void home_screen_refresh(home_screen_t *home) {
       std::snprintf(device_name, sizeof(device_name), "%s", devices[i]);
     }
 
-    resolve_widget_state_from_endpoints(devices[i], &brightness_percent, &enabled);
+    resolve_widget_state_from_endpoints(devices[i], &binding, &brightness_percent,
+                                        &enabled);
 
-    light_widget_create(&home->device_widgets[home->device_widget_count],
-                        home->widget_list, home->font, device_name,
-                        brightness_percent, enabled);
-    home->device_widget_count++;
+    uint32_t index = home->device_widget_count;
+    light_widget_create(&home->device_widgets[index], home->widget_list, home->font,
+                        device_name, brightness_percent, enabled);
+    home->bindings[index] = binding;
+    home->event_ctx[index].home = home;
+    home->event_ctx[index].index = index;
+
+    if (home->device_widgets[index].switch_obj) {
+      lv_obj_add_event_cb(home->device_widgets[index].switch_obj,
+                          on_widget_switch_changed, LV_EVENT_VALUE_CHANGED,
+                          &home->event_ctx[index]);
+    }
+    if (home->device_widgets[index].slider) {
+      lv_obj_add_event_cb(home->device_widgets[index].slider,
+                          on_widget_slider_released, LV_EVENT_RELEASED,
+                          &home->event_ctx[index]);
+    }
+
+    home->device_widget_count = index + 1;
   }
 
   LOG_INFO(LOG_TAG, "Rendered %u light widgets from %d devices",
