@@ -407,6 +407,8 @@ void resolve_widget_state_from_endpoints(const char *device_id,
   }
 
   std::memset(out_binding, 0, sizeof(*out_binding));
+  std::snprintf(out_binding->device_id, sizeof(out_binding->device_id), "%s",
+                device_id);
   out_binding->brightness_max_value = 100;
   *out_brightness_percent = 68;
   *out_enabled = true;
@@ -504,6 +506,9 @@ void resolve_widget_state_from_endpoints(const char *device_id,
 
   if (best_score >= 0 && best_binding.valid) {
     *out_binding = best_binding;
+    std::snprintf(out_binding->device_id, sizeof(out_binding->device_id), "%s",
+                  device_id);
+    out_binding->resolved = true;
     *out_enabled = best_enabled;
     *out_brightness_percent = best_brightness;
     return;
@@ -514,6 +519,7 @@ void resolve_widget_state_from_endpoints(const char *device_id,
                   "/com/jivi/DeviceManager/Device/%s/%s", device_id,
                   endpoint_ids[0]);
     out_binding->valid = true;
+    out_binding->resolved = true;
   }
 }
 
@@ -564,7 +570,18 @@ void on_widget_switch_changed(lv_event_t *event) {
 
   home_widget_binding_t *binding = &ctx->home->bindings[ctx->index];
   light_widget_t *widget = &ctx->home->device_widgets[ctx->index];
-  if (!binding->valid || !widget->switch_obj) {
+  if (!widget->switch_obj) {
+    return;
+  }
+
+  if (!binding->valid && !binding->resolved && binding->device_id[0] != '\0') {
+    int brightness = widget->slider ? lv_slider_get_value(widget->slider) : 68;
+    bool enabled_state = lv_obj_has_state(widget->switch_obj, LV_STATE_CHECKED);
+    resolve_widget_state_from_endpoints(binding->device_id, binding, &brightness,
+                                        &enabled_state);
+  }
+
+  if (!binding->valid) {
     return;
   }
 
@@ -592,6 +609,14 @@ void on_widget_slider_released(lv_event_t *event) {
 
   home_widget_binding_t *binding = &ctx->home->bindings[ctx->index];
   light_widget_t *widget = &ctx->home->device_widgets[ctx->index];
+  if (!binding->resolved && binding->device_id[0] != '\0') {
+    int brightness = lv_slider_get_value(widget->slider);
+    bool enabled_state = widget->switch_obj &&
+                         lv_obj_has_state(widget->switch_obj, LV_STATE_CHECKED);
+    resolve_widget_state_from_endpoints(binding->device_id, binding, &brightness,
+                                        &enabled_state);
+  }
+
   if (!binding->valid || !widget->slider || binding->brightness_key[0] == '\0') {
     return;
   }
@@ -669,6 +694,7 @@ void home_screen_refresh(home_screen_t *home) {
   int device_count =
       jivi_dbus_get_device_id_path_list(devices, JIVI_DBUS_LIST_MAX_COUNT);
   bool occupied[kGridRows][kGridCols] = {{false}};
+  const int max_visible_widgets = (int)(kGridCols * kGridRows);
 
   home->device_widget_count = 0;
   lv_obj_clean(home->widget_list);
@@ -697,26 +723,20 @@ void home_screen_refresh(home_screen_t *home) {
     if (!has_any_free_cell(occupied)) {
       break;
     }
+    if ((int)home->device_widget_count >= max_visible_widgets) {
+      break;
+    }
 
     char device_name[JIVI_DBUS_ITEM_TEXT_LEN];
-    char info_reply[JIVI_DBUS_REPLY_MAX];
     int brightness_percent = 68;
     bool enabled = true;
     home_widget_binding_t binding = {};
-
-    if (jivi_dbus_device_get_info(devices[i], info_reply, sizeof(info_reply)) == 0) {
-      extract_device_name(info_reply, devices[i], device_name, sizeof(device_name));
-    } else {
-      std::snprintf(device_name, sizeof(device_name), "%s", devices[i]);
-    }
-
-    resolve_widget_state_from_endpoints(devices[i], &binding, &brightness_percent,
-                                        &enabled);
+    std::snprintf(device_name, sizeof(device_name), "%s", devices[i]);
+    std::snprintf(binding.device_id, sizeof(binding.device_id), "%s", devices[i]);
+    binding.resolved = false;
+    binding.valid = false;
 
     int row_span = 1;
-    if (binding.power_key[0] != '\0' && binding.brightness_key[0] != '\0') {
-      row_span = (binding.brightness_max_value > 100) ? 3 : 2;
-    }
 
     int chosen_row = -1;
     int chosen_col = -1;

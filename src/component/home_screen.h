@@ -8,10 +8,12 @@
 #include "src/util/dbus_jivi_api.h"
 
 typedef struct {
+  char device_id[JIVI_DBUS_ITEM_TEXT_LEN];
   char endpoint_path[JIVI_DBUS_ITEM_TEXT_LEN * 2];
   char power_key[64];
   char brightness_key[64];
   int brightness_max_value;
+  bool resolved;
   bool valid;
 } home_widget_binding_t;
 
