@@ -1,8 +1,10 @@
 cmake_minimum_required(VERSION 3.16)
-project(lvgl_hello_world C)
+project(lvgl_hello_world C CXX)
 
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/third_party/lvgl/CMakeLists.txt")
   message(FATAL_ERROR
@@ -34,6 +36,7 @@ add_executable(lvgl_hello_world
   src/component/nav_bar.c
   src/component/home_screen.c
   src/component/name_editor.c
+  src/component/light_widget.cpp
 )
 
 target_include_directories(lvgl_hello_world PRIVATE

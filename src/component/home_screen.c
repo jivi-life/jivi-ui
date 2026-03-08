@@ -330,6 +330,10 @@ void home_screen_create(home_screen_t *home, lv_obj_t *parent,
   lv_obj_set_flex_flow(home->container, LV_FLEX_FLOW_COLUMN);
   lv_obj_set_flex_align(home->container, LV_FLEX_ALIGN_START,
                         LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_START);
+  lv_obj_set_style_pad_row(home->container, 12, 0);
+
+  light_widget_create(&home->living_room_light_widget, home->container, home->font,
+                      "거실 조명", 68, true);
 
   home->summary_label = lv_label_create(home->container);
   lv_label_set_text(home->summary_label, "연결된 기기 목록");
