@@ -334,6 +334,10 @@ void home_screen_create(home_screen_t *home, lv_obj_t *parent,
 
   light_widget_create(&home->living_room_light_widget, home->container, home->font,
                       "거실 조명", 68, true);
+  light_toggle_widget_create(&home->living_room_toggle_widget, home->container,
+                             home->font, "거실 조명", true);
+  light_detail_widget_create(&home->living_room_detail_widget, home->container,
+                             home->font, "거실 조명", 18, true, "4:00 AM");
 
   home->summary_label = lv_label_create(home->container);
   lv_label_set_text(home->summary_label, "연결된 기기 목록");

@@ -37,6 +37,8 @@ add_executable(lvgl_hello_world
   src/component/home_screen.c
   src/component/name_editor.c
   src/component/light_widget.cpp
+  src/component/light_toggle_widget.cpp
+  src/component/light_detail_widget.cpp
 )
 
 target_include_directories(lvgl_hello_world PRIVATE
