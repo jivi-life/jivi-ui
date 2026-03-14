@@ -10,46 +10,46 @@ Minimal LVGL desktop hello world app using SDL2 and CMake.
 - LVGL source at `third_party/lvgl`
 - LVGL config file at project root: `lv_conf.h`
 
-macOS example:
+## Setup and build
+
+From the project root:
 
 ```bash
-brew install cmake sdl2
+./scripts/setup.sh    # install deps (apt/brew), init submodules
+./scripts/build.sh    # configure + build
+./build/lvgl_hello_world
 ```
 
-Ubuntu example:
+Or build and run in one step:
 
 ```bash
-sudo apt-get update
-sudo apt-get install -y cmake build-essential libsdl2-dev
+./scripts/build.sh --run
 ```
 
-## Clone
+### Manual setup (if not using scripts)
 
-```bash
-git clone --recursive https://gitlab.jivi-life.com/jivi/hmi-spike.git
-git clone --recursive git@ssh.jivi-life.com:jivi/hmi-spike.git
-```
+**Install dependencies**
 
-Or, if you already cloned, use this command:
-```bash
-git submodule update --init --recursive
-```
+- macOS: `brew install cmake sdl2`
+- Ubuntu: `sudo apt-get update && sudo apt-get install -y cmake build-essential libsdl2-dev`
 
-## Build and run
+**Build:**
 
 ```bash
 cmake -S . -B build
 cmake --build build -j
-
 ./build/lvgl_hello_world
 ```
 
-You should see a window with `Hello World` centered.
-
 ## Local dev with remote D-Bus (SSH)
 
-If your local machine cannot access the target session D-Bus directly, run
-`dbus-send` on a remote host via SSH.
+If your local machine cannot access the target session D-Bus directly, run via SSH:
+
+```bash
+JIVI_DBUS_USE_SSH=1 JIVI_DBUS_SSH_TARGET=jivi@192.168.0.31 ./scripts/build.sh --run
+```
+
+Or manually:
 
 ```bash
 cmake -S . -B build -DJIVI_DBUS_USE_SSH_DEFAULT=ON -DJIVI_DBUS_SSH_TARGET_DEFAULT=jivi@192.168.0.31
@@ -60,4 +60,4 @@ cmake --build build -j
 ## Logging
 
 `src/util/log.h` is a compatibility wrapper that forwards logs to
-`shared-core/common/util/log.h`.
+`jivi-core/common/util/log.h`.

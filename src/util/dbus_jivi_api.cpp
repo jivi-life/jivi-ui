@@ -1,11 +1,11 @@
 #include "dbus_jivi_api.h"
 #include "log.h"
 
-#include "AutomationServiceClient.h"
-#include "ControllerClient.h"
-#include "DeviceClient.h"
-#include "DeviceManagerClient.h"
-#include "EndpointClient.h"
+#include "jivi_core/client/automationservice/AutomationServiceClient.h"
+#include "jivi_core/client/devicemanager/ControllerClient.h"
+#include "jivi_core/client/devicemanager/DeviceClient.h"
+#include "jivi_core/client/devicemanager/DeviceManagerClient.h"
+#include "jivi_core/client/devicemanager/EndpointClient.h"
 
 #include <algorithm>
 #include <cctype>
