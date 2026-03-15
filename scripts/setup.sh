@@ -7,6 +7,16 @@ set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+LVGL_SOURCE_DIR="$REPO_ROOT/third_party/lvgl"
+LVGL_BUILD_DIR="$LVGL_SOURCE_DIR/build"
+LVGL_LIB_PATH="$LVGL_BUILD_DIR/lib/liblvgl.a"
+
+lvgl_cmake_args=(
+    -DLV_BUILD_CONF_PATH="$REPO_ROOT/lv_conf.h"
+    -DCONFIG_LV_BUILD_EXAMPLES=OFF
+    -DCONFIG_LV_BUILD_DEMOS=OFF
+    -DCONFIG_LV_USE_THORVG_INTERNAL=OFF
+)
 
 cd "$REPO_ROOT"
 
@@ -49,7 +59,7 @@ else
     echo "==> Not a git repo, skipping submodule init."
 fi
 
-if [[ ! -d third_party/lvgl ]]; then
+if [[ ! -d "$LVGL_SOURCE_DIR" ]]; then
     echo "Warning: third_party/lvgl not found. Add LVGL, e.g.:" >&2
     echo "  git clone https://github.com/lvgl/lvgl.git third_party/lvgl" >&2
     exit 1
@@ -57,6 +67,17 @@ fi
 
 if [[ ! -f lv_conf.h ]]; then
     echo "Warning: lv_conf.h not found at project root. Copy from LVGL or create as needed." >&2
+    exit 1
+fi
+
+echo "==> Configuring LVGL static library build..."
+cmake -S "$LVGL_SOURCE_DIR" -B "$LVGL_BUILD_DIR" "${lvgl_cmake_args[@]}"
+
+if [[ -f "$LVGL_LIB_PATH" ]]; then
+    echo "==> LVGL static library already exists: $LVGL_LIB_PATH"
+else
+    echo "==> Building LVGL static library..."
+    cmake --build "$LVGL_BUILD_DIR" -j
 fi
 
 echo "==> Setup done. Run: scripts/build.sh"

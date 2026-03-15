@@ -20,7 +20,7 @@
 #define LV_USE_THEME_DEFAULT 1
 
 #define LV_USE_SDL 1
-#define LV_SDL_INCLUDE_PATH <SDL.h>
+#define LV_SDL_INCLUDE_PATH <SDL2/SDL.h>
 #define LV_USE_LABEL 1
 #define LV_USE_TINY_TTF 1
 #define LV_TINY_TTF_FILE_SUPPORT 1

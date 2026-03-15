@@ -3,7 +3,7 @@
 #include <src/drivers/sdl/lv_sdl_mouse.h>
 #include <src/drivers/sdl/lv_sdl_window.h>
 #include <stdbool.h>
-#include <SDL.h>
+#include <SDL2/SDL.h>
 #include "src/component/home_screen.h"
 #include "src/component/nav_bar.h"
 #include "src/component/ui_style.h"

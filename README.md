@@ -15,8 +15,8 @@ Minimal LVGL desktop hello world app using SDL2 and CMake.
 From the project root:
 
 ```bash
-./scripts/setup.sh    # install deps (apt/brew), init submodules
-./scripts/build.sh    # configure + build
+./scripts/setup.sh    # install deps, init submodules, build LVGL once
+./scripts/build.sh    # build app using the prebuilt LVGL library
 ./build/lvgl_hello_world
 ```
 
@@ -26,35 +26,12 @@ Or build and run in one step:
 ./scripts/build.sh --run
 ```
 
-### Manual setup (if not using scripts)
-
-**Install dependencies**
-
-- macOS: `brew install cmake sdl2`
-- Ubuntu: `sudo apt-get update && sudo apt-get install -y cmake build-essential libsdl2-dev`
-
-**Build:**
-
-```bash
-cmake -S . -B build
-cmake --build build -j
-./build/lvgl_hello_world
-```
-
 ## Local dev with remote D-Bus (SSH)
 
 If your local machine cannot access the target session D-Bus directly, run via SSH:
 
 ```bash
 JIVI_DBUS_USE_SSH=1 JIVI_DBUS_SSH_TARGET=jivi@192.168.0.31 ./scripts/build.sh --run
-```
-
-Or manually:
-
-```bash
-cmake -S . -B build -DJIVI_DBUS_USE_SSH_DEFAULT=ON -DJIVI_DBUS_SSH_TARGET_DEFAULT=jivi@192.168.0.31
-cmake --build build -j
-./build/lvgl_hello_world
 ```
 
 ## Logging

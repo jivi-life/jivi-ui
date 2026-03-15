@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Build script for jivi-ui (LVGL Hello World).
-# Configures with CMake and builds. Optionally run with --run.
+# Script entry point for app configure/build. Optionally run with --run.
 # For remote D-Bus (SSH): set JIVI_DBUS_USE_SSH=1 and JIVI_DBUS_SSH_TARGET (e.g. jivi@192.168.0.31).
 # See README.md for details.
 
@@ -9,7 +9,40 @@ set -e
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 BUILD_DIR="$REPO_ROOT/build"
+LVGL_SOURCE_DIR="$REPO_ROOT/third_party/lvgl"
+LVGL_BUILD_DIR="$LVGL_SOURCE_DIR/build"
+LVGL_LIB_PATH="$LVGL_BUILD_DIR/lib/liblvgl.a"
 RUN_AFTER=
+
+lvgl_cmake_args=(
+    -DLV_BUILD_CONF_PATH="$REPO_ROOT/lv_conf.h"
+    -DCONFIG_LV_BUILD_EXAMPLES=OFF
+    -DCONFIG_LV_BUILD_DEMOS=OFF
+    -DCONFIG_LV_USE_THORVG_INTERNAL=OFF
+)
+
+ensure_lvgl_built() {
+    if [[ ! -d "$LVGL_SOURCE_DIR" ]]; then
+        echo "Error: LVGL source not found at $LVGL_SOURCE_DIR" >&2
+        exit 1
+    fi
+
+    if [[ ! -f "$REPO_ROOT/lv_conf.h" ]]; then
+        echo "Error: lv_conf.h not found at $REPO_ROOT/lv_conf.h" >&2
+        exit 1
+    fi
+
+    echo "==> Configuring LVGL prebuilt library..."
+    cmake -S "$LVGL_SOURCE_DIR" -B "$LVGL_BUILD_DIR" "${lvgl_cmake_args[@]}"
+
+    if [[ -f "$LVGL_LIB_PATH" ]]; then
+        echo "==> Reusing LVGL static library: $LVGL_LIB_PATH"
+        return
+    fi
+
+    echo "==> Building LVGL static library..."
+    cmake --build "$LVGL_BUILD_DIR" -j
+}
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -26,6 +59,13 @@ if [[ ! -f CMakeLists.txt ]]; then
     exit 1
 fi
 
+if ! command -v cmake &>/dev/null; then
+    echo "Error: cmake not found. Run scripts/setup.sh first." >&2
+    exit 1
+fi
+
+ensure_lvgl_built
+
 CMAKE_EXTRA=()
 if [[ -n "${JIVI_DBUS_USE_SSH}" ]] && [[ "${JIVI_DBUS_USE_SSH}" != "0" ]]; then
     CMAKE_EXTRA+=(-DJIVI_DBUS_USE_SSH_DEFAULT=ON)
@@ -35,14 +75,14 @@ if [[ -n "${JIVI_DBUS_USE_SSH}" ]] && [[ "${JIVI_DBUS_USE_SSH}" != "0" ]]; then
 fi
 
 echo "==> Configuring..."
-cmake -S . -B build "${CMAKE_EXTRA[@]}"
+cmake -S . -B "$BUILD_DIR" "${CMAKE_EXTRA[@]}"
 
 echo "==> Building..."
-cmake --build build -j
+cmake --build "$BUILD_DIR" -j
 
 if [[ -n "$RUN_AFTER" ]]; then
     echo "==> Running..."
-    exec ./build/lvgl_hello_world
+    exec "$BUILD_DIR/lvgl_hello_world"
 fi
 
-echo "==> Build done. Run: ./build/lvgl_hello_world"
+echo "==> Build done. Run: $BUILD_DIR/lvgl_hello_world"
